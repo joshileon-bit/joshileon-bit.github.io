@@ -181,6 +181,7 @@ body.project{overflow:hidden}
 .stack .acc-b .m{display:block;white-space:normal;padding:0;margin:0}
 /* Eigener Mauszeiger: runder Punkt, über Klickbarem ein feiner Pfeil */
 html.has-cur,html.has-cur *{cursor:none!important}
+@media (hover:hover) and (pointer:fine){html.js,html.js *{cursor:none!important}}
 #cur{position:fixed;top:0;left:0;width:0;height:0;pointer-events:none;z-index:2147483647;opacity:0;transition:opacity .3s ease;will-change:transform}
 #cur.on{opacity:1}
 #cur-dot{position:absolute;left:0;top:0;width:46px;height:46px;box-sizing:border-box;border-radius:50%;background:var(--fg);transform:translate(-50%,-50%) scale(.3);transition:transform .55s cubic-bezier(.34,1.35,.64,1)}
