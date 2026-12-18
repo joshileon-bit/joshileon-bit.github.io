@@ -160,7 +160,25 @@ function project(){
   addEventListener('mousemove',function(e){if(!down)return;moved=Math.abs(e.clientX-sx);strip.scrollLeft=sl-(e.clientX-sx);});
   addEventListener('mouseup',function(){down=false;});
   strip.addEventListener('click',function(e){if(moved>6){e.stopPropagation();e.preventDefault();}},true);
-  D.addEventListener('keydown',function(e){if(LB&&LB.classList.contains('on'))return;if(e.key==='ArrowRight')strip.scrollBy({left:innerWidth*.6,behavior:'smooth'});if(e.key==='ArrowLeft')strip.scrollBy({left:-innerWidth*.6,behavior:'smooth'});});
+  // Einrasten: nach dem Scrollen schließt rechts immer ein Bild vollständig mit dem Rand ab (nichts angeschnitten)
+  var phs=[].slice.call(strip.querySelectorAll('.ph')),snapT=0,snapping=false,lastSL=strip.scrollLeft,dir=1;
+  function points(){var max=strip.scrollWidth-strip.clientWidth,w=strip.clientWidth,pts=[0];
+    phs.forEach(function(f){var t=f.offsetLeft+f.offsetWidth-w;if(t>0&&t<max-1)pts.push(Math.round(t));});pts.push(max);return pts;}
+  function goTo(t){snapping=true;strip.scrollTo({left:t,behavior:'smooth'});clearTimeout(snapT);snapT=setTimeout(function(){snapping=false;},700);}
+  function snap(){if(mob()||down)return;var x=strip.scrollLeft,pts=points(),best=null;
+    // in Scrollrichtung zum nächsten Abschluss, wenn er nah ist; sonst zum nächstgelegenen
+    pts.forEach(function(p){if(best===null||Math.abs(p-x)<Math.abs(best-x))best=p;});
+    var ahead=pts.filter(function(p){return dir>0?p>=x-1:p<=x+1;}).sort(function(a,b){return Math.abs(a-x)-Math.abs(b-x);})[0];
+    if(ahead!==undefined&&Math.abs(ahead-x)<strip.clientWidth*.35)best=ahead;
+    if(Math.abs(best-x)>1)goTo(best);}
+  var idle=0;
+  strip.addEventListener('wheel',function(){snapping=false;},{passive:true});strip.addEventListener('mousedown',function(){snapping=false;clearTimeout(idle);});
+  strip.addEventListener('scroll',function(){var x=strip.scrollLeft;if(x!==lastSL)dir=x>lastSL?1:-1;lastSL=x;if(snapping)return;clearTimeout(idle);idle=setTimeout(snap,160);},{passive:true});
+  addEventListener('mouseup',function(){if(moved>6){clearTimeout(idle);idle=setTimeout(snap,60);}});
+  addEventListener('resize',function(){clearTimeout(idle);idle=setTimeout(snap,200);});
+  D.addEventListener('keydown',function(e){if(LB&&LB.classList.contains('on'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    var x=strip.scrollLeft,pts=points(),t=e.key==='ArrowRight'?pts.filter(function(p){return p>x+2;})[0]:pts.filter(function(p){return p<x-2;}).pop();
+    if(t!==undefined){e.preventDefault();goTo(t);}});
 }
 
 /* ===== Suche ===== */
