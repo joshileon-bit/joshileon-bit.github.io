@@ -207,11 +207,10 @@ function lighttable(){
   var px=0,py=0;
   function place(){
     var h=info.querySelector('.acc-h').getBoundingClientRect(),hb=home.getBoundingClientRect();
-    pp.style.left=Math.round(h.left-hb.left+Math.max(460,innerWidth*.36))+'px';
+    pp.style.left=Math.round(h.left-hb.left+21+Math.min(520,innerWidth*.34)+40)+'px';
     pp.style.top=Math.round(h.top-hb.top)+'px';
   }
-  function sync(){var o=info.classList.contains('open');pp.classList.toggle('on',o);
-    info.style.minHeight=o?(pp.offsetTop-info.offsetTop+pp.offsetHeight+24)+'px':'';}
+  function sync(){info.style.minHeight=(pp.offsetTop-info.offsetTop+pp.offsetHeight)+'px';}
   place();addEventListener('resize',function(){place();sync();});
   im.addEventListener('load',sync);sync();
   new MutationObserver(sync).observe(info,{attributes:true,attributeFilter:['class']});
