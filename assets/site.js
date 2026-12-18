@@ -259,10 +259,10 @@ function lighttable(){
 /* Commissions-Liste: immer einzeilig — passt sie nicht, wird die Schrift der ganzen Seite einheitlich kleiner */
 // Handy: jede Commission-Überschrift in eine Zeile, Schrift pro Eintrag so weit verkleinert, dass nichts abgeschnitten wird
 function fitMob(){
-  D.querySelectorAll('.s-commissions li>a.t').forEach(function(a){
-    a.style.fontSize='';var hm=a.closest('#home')||D.body,hr=hm.getBoundingClientRect(),av=hr.right-parseFloat(getComputedStyle(hm).paddingRight)-a.getBoundingClientRect().left;if(av<=0)return;
-    var f=parseFloat(getComputedStyle(a).fontSize),w=a.getBoundingClientRect().width;
-    if(w>av)a.style.fontSize=Math.max(6,Math.floor(f*av/w*10-1)/10)+'px';
+  D.querySelectorAll('.s-commissions .acc-b li').forEach(function(li){
+    li.style.fontSize='';var hm=li.closest('#home')||D.body,l0=li.getBoundingClientRect().left,av=hm.getBoundingClientRect().right-parseFloat(getComputedStyle(hm).paddingRight)-l0;if(av<=0)return;
+    var f=parseFloat(getComputedStyle(li).fontSize),w=(li.querySelector(':scope>.m')||li.querySelector('a.t')).getBoundingClientRect().right-l0;
+    if(w>av)li.style.fontSize=Math.max(5,Math.floor(f*av/w*10-1)/10)+'px';
   });
 }
 function fitLists(){

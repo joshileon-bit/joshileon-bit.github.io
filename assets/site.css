@@ -255,4 +255,10 @@ html.locked body>*:not(#fl):not(#cur):not(script){visibility:hidden!important}
 @keyframes gshake{10%,90%{transform:translateX(calc(-50% - 2px))}20%,80%{transform:translateX(calc(-50% + 4px))}30%,50%,70%{transform:translateX(calc(-50% - 8px))}40%,60%{transform:translateX(calc(-50% + 8px))}}
 /* Aufklappen: nur in der Höhe abschneiden, seitlich nie (randlose Vorschaubilder springen nicht mehr) */
 @supports (overflow:clip){.acc-i{overflow:visible;overflow-y:clip}}
-html.m-nav .s-commissions li>a.t{display:block;white-space:nowrap;width:max-content;max-width:none}
+/* Handy: Gedankenstrich zwischen Kurztitel und Titel; Commissions in einer Zeile mit senkrechtem Strich vor Medium und Jahr */
+html.m-nav .acc-b .k:not(:empty)+.r{margin-left:.3em}
+html.m-nav .acc-b .k:not(:empty)+.r::before{content:'– '}
+html.m-nav .s-commissions .acc-b li{white-space:nowrap;overflow:visible}
+html.m-nav .s-commissions .acc-b li>a.t,html.m-nav .s-commissions .acc-b .k,html.m-nav .s-commissions .acc-b .r{white-space:nowrap}
+html.m-nav .s-commissions .acc-b .m{display:inline;white-space:nowrap}
+html.m-nav .s-commissions .acc-b .m::before{content:'';display:inline-block;width:1px;height:1.25em;background:currentColor;vertical-align:-.3em;margin:0 .55em}
