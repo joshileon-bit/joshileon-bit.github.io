@@ -286,15 +286,26 @@ function mobileNav(){
   H.classList.add('m-nav');
   var b=el('button','','<span class="st"><span></span><span></span><span></span></span>');b.id='mstar';b.setAttribute('aria-label','Menü');D.body.appendChild(b);
   var home=D.getElementById('home'),loaded=!!home;
+  if(home)thumbs(home);
   if(!home){home=el('main');home.id='home';D.body.appendChild(home);}
   home.classList.add('mnav-panel');
   function fill(){if(loaded)return;loaded=true;
     fetch('/').then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,'text/html').getElementById('home');if(!d)return;
-      home.innerHTML=d.innerHTML;accordions(home);italicYears(home);});}
+      home.innerHTML=d.innerHTML;accordions(home);italicYears(home);thumbs(home);});}
   function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o){fill();home.scrollTop=0;}}
   b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
   D.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
   setTimeout(fill,1500);
+}
+
+/* Handy: unter jedem Eintrag ein Vorschaubild (am Desktop sind das die Hover-Bilder) */
+function thumbs(root){
+  root.querySelectorAll('li a[data-p]').forEach(function(a){
+    var pr=S.p[a.dataset.p];if(!pr||!pr.i.length)return;
+    var x=pr.i[Math.random()*pr.i.length|0],t=el('a','mth');t.href=a.getAttribute('href');
+    t.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+esc(x[5]||x[0])+'" width="'+x[2]+'" height="'+x[3]+'">';
+    a.parentNode.appendChild(t);
+  });
 }
 
 /* Handy-Startseite: ein Zufallsbild, Tippen zeigt das nächste */
@@ -303,7 +314,7 @@ function mobileSlide(){
   var box=el('div');box.id='mslide';D.body.insertBefore(box,D.getElementById('home'));
   var bag=[],cur=null;
   function next(){if(!bag.length)bag=shuffle(ALL.slice());var p=bag.pop(),im=new Image();im.alt='';im.decoding='async';im.src=p.m;
-    im.onload=function(){box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
+    im.onload=function(){box.style.height=Math.round(Math.min(innerWidth*im.naturalHeight/im.naturalWidth,innerHeight-116))+'px';box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
       var old=cur;cur=im;if(old){old.classList.remove('on');setTimeout(function(){old.remove();},1200);}};
     var q=bag[bag.length-1];if(q){var pre=new Image();pre.src=q.m;}}
   box.addEventListener('click',next);next();

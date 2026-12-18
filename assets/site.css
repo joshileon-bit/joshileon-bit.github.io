@@ -215,6 +215,10 @@ html.m-nav.mnav-open #top{position:fixed;z-index:60}
 html.m-nav #srch{display:none}
 html.m-nav.mnav-open #srch{display:flex}
 #mslide{display:none}
-html.m-nav #mslide{display:block;position:relative;margin:64px var(--pad) 0;height:calc(100dvh - 64px - 52px - env(safe-area-inset-bottom));overflow:hidden;-webkit-tap-highlight-color:transparent}
-#mslide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;opacity:0;transition:opacity 1.1s cubic-bezier(.4,0,.2,1)}
+html.m-nav #mslide{display:block;position:relative;margin:64px 0 0;height:125vw;overflow:hidden;transition:height .6s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent}
+#mslide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity 1.1s cubic-bezier(.4,0,.2,1)}
 #mslide img.on{opacity:1}
+.mth{display:none}
+html.m-nav .mth{display:block;width:100vw;margin:10px 0 30px calc(-1*var(--pad) - 1.4em);line-height:0;-webkit-tap-highlight-color:transparent}
+html.m-nav .mth img{width:100%;height:auto;background:rgba(255,255,255,.06)}
+html.m-nav .mth:active{opacity:.8}
