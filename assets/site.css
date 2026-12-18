@@ -137,6 +137,11 @@ body.project{overflow:hidden}
   #top{position:absolute}
   #home{display:block;padding:120px var(--pad) 120px}
   .acc.main{text-align:left!important;margin-bottom:22px}
+  #home{display:flex!important;flex-direction:column;gap:0!important;row-gap:0!important}
+  .s-info .acc-b{max-width:none!important}
+  .s-info{min-height:0!important}
+  .acc.main{justify-self:auto!important;align-self:stretch!important;max-width:none!important;width:auto}
+  .s-info{order:1}.s-projects{order:2}.s-commissions{order:3}.s-books{order:4}
   .s-projects .acc-b,.s-books .acc-b{padding-left:1.4em}
   .acc-b ul,.s-projects .acc-b ul,.s-books .acc-b ul{display:block}
   .acc-b ul{width:auto;font-size:inherit!important}

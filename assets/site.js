@@ -50,7 +50,7 @@ function accordions(){
       try{var st=JSON.parse(sessionStorage.getItem('ljd-acc')||'{}');st[b.textContent]=a.classList.contains('open');sessionStorage.setItem('ljd-acc',JSON.stringify(st));}catch(x){}
     });
   });
-  if(!mob())try{var st=JSON.parse(sessionStorage.getItem('ljd-acc')||'{}');D.querySelectorAll('.acc-h').forEach(function(b){if(st[b.textContent])b.parentNode.classList.add('open');});}catch(x){}
+  if(!mob())try{var st=JSON.parse(sessionStorage.getItem('ljd-acc')||'{}');var one=0;D.querySelectorAll('.acc-h').forEach(function(b){var m=b.parentNode.classList.contains('main');if(st[b.textContent]&&!(m&&one++))b.parentNode.classList.add('open');});}catch(x){}
 }
 
 /* Laufband */
