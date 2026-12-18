@@ -89,16 +89,22 @@ function hover(){
     var list=shuffle(pr.i.slice()),k=0;
     function step(){
       var x=list[k++%list.length],im=new Image();im.src=x[5]||x[0];
-      im.onload=function(){if(act!==p)return;hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});hv.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});};
+      im.onload=function(){if(act!==p||!timer)return;hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});hv.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});};
     }
     step();timer=setInterval(step,1400);
     dimT=setTimeout(function(){hv.classList.add('dim');},HOVER_DIM_AFTER);
   }
-  function hide(){act=null;clearInterval(timer);clearTimeout(dimT);hv.classList.remove('dim');hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});}
-  D.querySelectorAll('#home a[data-p]').forEach(function(a){
-    a.addEventListener('mouseenter',function(){if(mob())return;hide();act=a.dataset.p;hv.className=a.closest('.s-commissions,.s-info')?'r':'l';show(act);});
-    a.addEventListener('mouseleave',hide);
+  function hide(){act=null;clearInterval(timer);timer=null;clearTimeout(dimT);hv.classList.remove('dim');hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});}
+  // ein einziger Wächter für die ganze Startseite: zeigt immer genau das Projekt unter der Maus
+  var home=D.getElementById('home');if(!home)return;
+  home.addEventListener('mouseover',function(e){
+    if(mob())return;
+    var a=e.target.closest&&e.target.closest('a[data-p]');
+    if(!a){if(act)hide();return;}
+    if(a.dataset.p===act)return;
+    hide();act=a.dataset.p;hv.className=a.closest('.s-commissions,.s-info')?'r':'l';show(act);
   });
+  home.addEventListener('mouseleave',hide);
 }
 
 /* Lightbox */
