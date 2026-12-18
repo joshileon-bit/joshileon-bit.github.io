@@ -159,8 +159,8 @@ body.project{overflow:hidden}
   #tick{font-size:15px;height:calc(36px + env(safe-area-inset-bottom));line-height:36px}
   #tick div{line-height:36px}
   #pp,#pp.on{opacity:1;visibility:visible}
-  #pp{position:relative;width:70vw;margin:22px 0 8px;cursor:default}
-  #pp i{display:none}
+  #pp{position:relative;width:70vw;margin:22px 0 8px;z-index:7}
+  #pp i{opacity:1;right:-14px;bottom:-14px;width:44px;height:44px}
   body.project{overflow:auto}
   #strip{position:static;display:block;overflow:visible}
   .ptxt{width:auto;padding:110px var(--pad) 30px}
@@ -208,7 +208,7 @@ html.m-nav #mstar{display:block;position:fixed;top:calc(env(safe-area-inset-top)
 #mstar.open .st span:nth-child(3){transform:rotate(-45deg) scaleY(1.08)}
 html.m-nav #home.mnav-panel{position:fixed!important;inset:0;z-index:45;margin:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);padding:120px var(--pad) calc(80px + env(safe-area-inset-bottom))!important;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s}
 html.m-nav.mnav-open #home.mnav-panel{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s}
-html.m-nav #home.mnav-panel>*{opacity:0;transform:translateY(16px);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .55s ease}
+html.m-nav #home.mnav-panel>*{flex-shrink:0;opacity:0;transform:translateY(16px);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .55s ease}
 html.m-nav.mnav-open #home.mnav-panel>*{opacity:1;transform:none}
 html.m-nav.mnav-open,html.m-nav.mnav-open body{overflow:hidden}
 html.m-nav.mnav-open #top{position:fixed;z-index:60}

@@ -175,15 +175,16 @@ function search(){
     c.addEventListener('pointerup',function(){var m=mode;mode=null;c.classList.remove('drag');if(m==='m'&&moved<5)lightbox(last.map(function(y){return{s:y.s,l:y.l};}),last.indexOf(x));});
     D.body.appendChild(c);cards.push(c);
   }
-  function go(q){
+  function go(q,open){
     clear();var res=find(q);last=res;if(!q.trim())return;f.classList.add('has');
     if(!res.length){msg.textContent='NO MATCHES';return;}
     msg.textContent=res.length+(res.length===1?' IMAGE':' IMAGES');
+    if(mob()){all.textContent='SHOW ('+res.length+')';all.classList.add('on');if(open)allView(res,q);return;}
     res.slice(0,SEARCH_MAX).forEach(card);
     if(res.length>SEARCH_MAX){all.textContent='ALL ('+res.length+')';all.classList.add('on');}
   }
   var t;inp.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){go(inp.value);},350);});
-  f.addEventListener('submit',function(e){e.preventDefault();go(inp.value);inp.blur();});
+  f.addEventListener('submit',function(e){e.preventDefault();go(inp.value,true);inp.blur();});
   del.addEventListener('click',function(){inp.value='';clear();trash();});
   all.addEventListener('click',function(){allView(last,inp.value);});
 }
@@ -209,18 +210,17 @@ function lighttable(){
   var home=D.getElementById('home'),info=D.querySelector('.s-info');if(!home||!info||!S.pp)return;
   var pp=el('div','','<img alt="" draggable="false"><i></i>');pp.id='pp';
   var im=pp.firstChild;im.src=mob()?S.pp[1]:S.pp[0];im.width=S.pp[2];im.height=S.pp[3];
-  if(mob()){info.querySelector('.acc-i').appendChild(pp);return;}
-  home.appendChild(pp);
-  var px=0,py=0;
+  var px=0,py=0,M=mob();
+  if(M)info.querySelector('.acc-i').appendChild(pp);else home.appendChild(pp);
   function place(){
     var h=info.querySelector('.acc-h').getBoundingClientRect(),hb=home.getBoundingClientRect();
     pp.style.left=Math.round(h.left-hb.left+21+Math.min(520,innerWidth*.34)+40)+'px';
     pp.style.top=Math.round(h.top-hb.top)+'px';
   }
   function sync(){info.style.minHeight=(pp.offsetTop-info.offsetTop+pp.offsetHeight)+'px';}
-  place();addEventListener('resize',function(){place();sync();});
-  im.addEventListener('load',sync);sync();
-  new MutationObserver(sync).observe(info,{attributes:true,attributeFilter:['class']});
+  if(!M){place();addEventListener('resize',function(){place();sync();});
+    im.addEventListener('load',sync);sync();
+    new MutationObserver(sync).observe(info,{attributes:true,attributeFilter:['class']});}
   pp.addEventListener('pointerdown',function(e){
     e.preventDefault();
     var rs=e.target.tagName==='I',sx=e.clientX,sy=e.clientY,ox=px,oy=py,ow=pp.offsetWidth;
@@ -228,7 +228,7 @@ function lighttable(){
     function mv(v){var dx=v.clientX-sx;
       if(rs)pp.style.width=Math.max(140,Math.min(innerWidth*.9,ow+dx))+'px';
       else{px=ox+dx;py=oy+v.clientY-sy;pp.style.translate=px+'px '+py+'px';}}
-    function up(){pp.removeEventListener('pointermove',mv);pp.classList.remove('drag');if(rs)sync();}
+    function up(){pp.removeEventListener('pointermove',mv);pp.classList.remove('drag');if(rs&&!M)sync();}
     pp.addEventListener('pointermove',mv);
     pp.addEventListener('pointerup',up,{once:true});pp.addEventListener('pointercancel',up,{once:true});
   });
