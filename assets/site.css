@@ -37,13 +37,13 @@ html{animation:ptIn .6s var(--ease) both}
 .acc-b ul{display:grid;grid-template-columns:max-content max-content max-content;column-gap:1.6em;justify-content:start;width:max-content}
 .acc-b li,.acc-b .t{display:contents}
 .acc-b .k,.acc-b .r{display:block;white-space:nowrap;transition:transform .45s var(--ease)}
-.acc-b .k.w{grid-column:1/3}
 .acc-b a.t:hover .k,.acc-b a.t:hover .r{transform:translateX(.45em)}
 .acc-b .m{white-space:nowrap;padding-left:.6em}
 .s-projects .acc-b ul,.s-books .acc-b ul{display:block}
 .s-projects .acc-b li,.s-books .acc-b li{display:block;white-space:nowrap}
 .s-projects .acc-b .k,.s-projects .acc-b .r,.s-books .acc-b .k,.s-books .acc-b .r{display:inline}
 .s-projects .acc-b .r,.s-books .acc-b .r{margin-left:1.4em}
+.s-projects .acc-b .k:empty+.r,.s-books .acc-b .k:empty+.r{margin-left:0}
 .s-projects .acc-b .m,.s-books .acc-b .m{display:inline-block;margin-left:1.4em;padding:0}
 .sep{display:inline-block;width:1.4em}
 .s-projects .acc-b,.s-books .acc-b{padding-left:0}
@@ -148,6 +148,7 @@ body.project{overflow:hidden}
   .acc-b .t{display:inline}
   .acc-b .k,.acc-b .r,.s-projects .acc-b .k,.s-projects .acc-b .r,.s-books .acc-b .k,.s-books .acc-b .r{display:inline;white-space:normal;overflow:visible}
   .acc-b .r{margin-left:.9em}
+  .acc-b .k:empty+.r{margin-left:0}
   .acc-b .m,.s-projects .acc-b .m,.s-books .acc-b .m{display:block;white-space:normal;margin:0;padding:0}
   .acc-b a.t:hover .k,.acc-b a.t:hover .r{transform:none}
   #hv{display:none}

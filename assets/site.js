@@ -229,14 +229,13 @@ function lighttable(){
   });
 }
 
-/* Commissions-Liste: immer einzeilig — wird es zu lang, wird die Schrift dieser Liste etwas kleiner */
+/* Commissions-Liste: immer einzeilig — passt sie nicht, wird die Schrift der ganzen Seite einheitlich kleiner */
 function fitLists(){
+  H.style.removeProperty('--fs');
   if(mob())return;
-  D.querySelectorAll('.s-commissions .acc-b ul').forEach(function(u){
-    u.style.fontSize='';
-    var need=u.scrollWidth,av=u.closest('.acc-b').clientWidth-parseFloat(getComputedStyle(u.closest('.acc-b')).paddingLeft);
-    if(need>av)u.style.fontSize=Math.max(10,parseFloat(getComputedStyle(u).fontSize)*av/need-.2)+'px';
-  });
+  var u=D.querySelector('.s-commissions .acc-b ul');if(!u)return;
+  var b=u.closest('.acc-b'),need=u.scrollWidth,av=b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft);
+  if(need>av)H.style.setProperty('--fs',Math.max(10,parseFloat(getComputedStyle(u).fontSize)*av/need-.2).toFixed(2)+'px');
 }
 /* Start */
 function run(){
