@@ -292,7 +292,7 @@ function mobileNav(){
   function fill(){if(loaded)return;loaded=true;
     fetch('/').then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,'text/html').getElementById('home');if(!d)return;
       home.innerHTML=d.innerHTML;accordions(home);italicYears(home);thumbs(home);moveSearch();});}
-  function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o){fill();home.scrollTop=0;}}
+  function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o){fill();home.scrollTop=0;}moveSearch();}
   b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
   D.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
   setTimeout(fill,1500);
@@ -300,7 +300,9 @@ function mobileNav(){
 
 function moveSearch(){
   var home=D.getElementById('home'),f=D.getElementById('srch');if(!home||!f||!H.classList.contains('m-nav'))return;
-  var w=D.getElementById('msr')||el('div');w.id='msr';w.appendChild(f);w.appendChild(D.getElementById('srm'));home.insertBefore(w,home.firstChild);
+  var w=D.getElementById('msr')||el('div');w.id='msr';w.appendChild(f);w.appendChild(D.getElementById('srm'));
+  var onHome=D.body.classList.contains('home')&&!H.classList.contains('mnav-open');
+  if(onHome)D.body.insertBefore(w,D.getElementById('mslide')||home);else home.insertBefore(w,home.firstChild);
 }
 
 /* Handy: unter jedem Eintrag ein Vorschaubild (am Desktop sind das die Hover-Bilder) */
@@ -319,7 +321,7 @@ function mobileSlide(){
   var box=el('div');box.id='mslide';D.body.insertBefore(box,D.getElementById('home'));
   var bag=[],cur=null;
   function next(){if(!bag.length)bag=shuffle(ALL.slice());var p=bag.pop(),im=new Image();im.alt='';im.decoding='async';im.src=p.m;
-    im.onload=function(){box.style.height=Math.round(Math.min(innerWidth*im.naturalHeight/im.naturalWidth,innerHeight-116))+'px';box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
+    im.onload=function(){box.style.height=Math.round(box.offsetWidth*im.naturalHeight/im.naturalWidth)+'px';box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
       var old=cur;cur=im;if(old){old.classList.remove('on');setTimeout(function(){old.remove();},1200);}};
     var q=bag[bag.length-1];if(q){var pre=new Image();pre.src=q.m;}}
   box.addEventListener('click',next);next();
