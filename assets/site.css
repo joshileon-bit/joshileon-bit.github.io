@@ -255,10 +255,12 @@ html.locked body>*:not(#fl):not(#cur):not(script){visibility:hidden!important}
 @keyframes gshake{10%,90%{transform:translateX(calc(-50% - 2px))}20%,80%{transform:translateX(calc(-50% + 4px))}30%,50%,70%{transform:translateX(calc(-50% - 8px))}40%,60%{transform:translateX(calc(-50% + 8px))}}
 /* Aufklappen: nur in der Höhe abschneiden, seitlich nie (randlose Vorschaubilder springen nicht mehr) */
 @supports (overflow:clip){.acc-i{overflow:visible;overflow-y:clip}}
-/* Handy: Gedankenstrich zwischen Kurztitel und Titel; Commissions in einer Zeile mit senkrechtem Strich vor Medium und Jahr */
+/* Handy: Gedankenstrich zwischen Kurztitel und Titel, Medium und Jahr darunter, überall gleiche Schriftgröße */
 html.m-nav .acc-b .k:not(:empty)+.r{margin-left:.3em}
 html.m-nav .acc-b .k:not(:empty)+.r::before{content:'– '}
-html.m-nav .s-commissions .acc-b li{white-space:nowrap;overflow:visible}
-html.m-nav .s-commissions .acc-b li>a.t,html.m-nav .s-commissions .acc-b .k,html.m-nav .s-commissions .acc-b .r{white-space:nowrap}
-html.m-nav .s-commissions .acc-b .m{display:inline;white-space:nowrap}
-html.m-nav .s-commissions .acc-b .m::before{content:'';display:inline-block;width:1px;height:1.25em;background:currentColor;vertical-align:-.3em;margin:0 .55em}
+html.m-nav .acc-h,html.m-nav .acc-b,html.m-nav .acc-b li,html.m-nav .acc-b li *:not(.mth):not(.mth *){font-size:15px}
+html.m-nav .acc-b li{white-space:normal;margin-bottom:.15em}
+/* nichts darf seitlich verschiebbar sein */
+html.m-nav,html.m-nav body{overflow-x:hidden;overscroll-behavior-x:none}
+@supports (overflow:clip){html.m-nav,html.m-nav body,html.m-nav #home.mnav-panel{overflow-x:clip}}
+html.m-nav #home.mnav-panel{overflow-x:hidden;touch-action:pan-y}

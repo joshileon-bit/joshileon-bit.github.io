@@ -257,17 +257,9 @@ function lighttable(){
 }
 
 /* Commissions-Liste: immer einzeilig — passt sie nicht, wird die Schrift der ganzen Seite einheitlich kleiner */
-// Handy: jede Commission-Überschrift in eine Zeile, Schrift pro Eintrag so weit verkleinert, dass nichts abgeschnitten wird
-function fitMob(){
-  D.querySelectorAll('.s-commissions .acc-b li').forEach(function(li){
-    li.style.fontSize='';var hm=li.closest('#home')||D.body,l0=li.getBoundingClientRect().left,av=hm.getBoundingClientRect().right-parseFloat(getComputedStyle(hm).paddingRight)-l0;if(av<=0)return;
-    var f=parseFloat(getComputedStyle(li).fontSize),w=(li.querySelector(':scope>.m')||li.querySelector('a.t')).getBoundingClientRect().right-l0;
-    if(w>av)li.style.fontSize=Math.max(5,Math.floor(f*av/w*10-1)/10)+'px';
-  });
-}
 function fitLists(){
   H.style.removeProperty('--fs');
-  if(mob()){fitMob();return;}
+  if(mob())return;
   var u=D.querySelector('.s-commissions .acc-b ul');if(!u)return;
   var b=u.closest('.acc-b'),need=u.scrollWidth,av=b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft);
   H.classList.remove('stack');
@@ -324,7 +316,7 @@ function mobileNav(){
   home.classList.add('mnav-panel');
   function fill(){if(loaded)return;loaded=true;
     fetch('/').then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,'text/html').getElementById('home');if(!d)return;
-      home.innerHTML=d.innerHTML;accordions(home);italicYears(home);thumbs(home);moveSearch();fitMob();});}
+      home.innerHTML=d.innerHTML;accordions(home);italicYears(home);thumbs(home);moveSearch();});}
   function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o){fill();home.scrollTop=0;}moveSearch();}
   b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
   D.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
