@@ -73,7 +73,7 @@ function loader(){
   var nm=el('div','fl-n');nm.textContent=gate?'SOON ONLINE':'LEON JOSHUA DREISCHULTE';st.appendChild(nm);D.body.appendChild(fl);
   // alle Bilder der Seite in zufälliger Reihenfolge; geladen werden immer nur die nächsten FL_AHEAD voraus
   var pool=shuffle(ALL.slice()),q={},i=0,cur=null,done=false,FL_AHEAD=16;
-  function get(n){n=n%pool.length;if(!q[n]){var im=new Image();im.decoding='async';im.alt='';im.src=mob()?pool[n].m:pool[n].s;q[n]=im;}return q[n];}
+  function get(n){n=n%pool.length;if(!q[n]){var im=new Image();im.decoding='async';im.alt='';im.src=pool[n].s;q[n]=im;}return q[n];}
   for(var k=0;k<FL_AHEAD;k++)get(k);
   function close(){if(done)return;done=true;clearInterval(t);fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
   var t=setInterval(function(){
@@ -327,8 +327,12 @@ function thumbs(root){
   root.querySelectorAll('li a[data-p]').forEach(function(a){
     var pr=S.p[a.dataset.p];if(!pr||!pr.i.length)return;
     var x=pr.i[Math.random()*pr.i.length|0],t=el('a','mth');t.href=a.getAttribute('href');
-    t.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+esc(x[5]||x[0])+'" width="'+x[2]+'" height="'+x[3]+'">';
+    t.innerHTML='<img loading="lazy" decoding="async" alt="" data-src="'+esc(x[5]||x[0])+'" data-ss="'+esc(x[1])+' 700w, '+esc(x[5]||x[0])+' 1400w" sizes="100vw" width="'+x[2]+'" height="'+x[3]+'">';
     a.parentNode.appendChild(t);
+  });
+  root.querySelectorAll('.acc').forEach(function(acc){
+    function load(){if(!acc.classList.contains('open'))return;acc.querySelectorAll(':scope>.acc-b img[data-src]').forEach(function(im){im.srcset=im.dataset.ss;im.src=im.dataset.src;im.removeAttribute('data-src');});}
+    new MutationObserver(load).observe(acc,{attributes:true,attributeFilter:['class']});load();
   });
 }
 
