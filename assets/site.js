@@ -16,7 +16,7 @@ var mob=function(){return matchMedia('(max-width:768px),(hover:none)').matches;}
 function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var ALL=[];Object.keys(S.p).forEach(function(k){S.p[k].i.forEach(function(x){ALL.push({p:k,l:x[0],s:x[1],w:x[2],h:x[3],n:x[4]});});});
+var ALL=[];Object.keys(S.p).forEach(function(k){S.p[k].i.forEach(function(x){ALL.push({p:k,l:x[0],s:x[1],w:x[2],h:x[3],n:x[4],m:x[5]||x[0]});});});
 
 /* Farbe pro Besuch */
 (function(){
@@ -41,8 +41,8 @@ function italicYears(root){
 }
 
 /* Aufklappen */
-function accordions(){
-  D.querySelectorAll('.acc-h').forEach(function(b){
+function accordions(root){
+  (root||D).querySelectorAll('.acc-h').forEach(function(b){
     b.addEventListener('click',function(){
       var a=b.parentNode,o=!a.classList.contains('open');
       if(o&&a.classList.contains('main'))D.querySelectorAll('.acc.main.open').forEach(function(x){if(x!==a){x.classList.remove('open');try{var q=JSON.parse(sessionStorage.getItem('ljd-acc')||'{}');q[x.querySelector('.acc-h').textContent]=false;sessionStorage.setItem('ljd-acc',JSON.stringify(q));}catch(e){}}});
@@ -71,7 +71,7 @@ function loader(){
   var fl=el('div');fl.id='fl';var st=el('div','fl-st');fl.appendChild(st);
   var nm=el('div','fl-n');nm.textContent='LEON JOSHUA DREISCHULTE';st.appendChild(nm);D.body.appendChild(fl);
   var pool=shuffle(ALL.slice()).slice(0,40),imgs=[],i=0,cur=null,done=false;
-  pool.forEach(function(p){var im=new Image();im.decoding='async';im.src=p.s;imgs.push(im);});
+  pool.forEach(function(p){var im=new Image();im.decoding='async';im.src=mob()?p.m:p.s;imgs.push(im);});
   function close(){if(done)return;done=true;clearInterval(t);fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
   fl.addEventListener('click',close);
   var t=setInterval(function(){
@@ -279,10 +279,41 @@ function glitter(){
   addEventListener('touchend',function(){lty=null;},{passive:true});
   set();setTimeout(function(){kick(120);},900);
 }
+
+/* Handy: Stern oben rechts öffnet das Menü (alle Reiter + Suche) */
+function mobileNav(){
+  if(!mob())return;
+  H.classList.add('m-nav');
+  var b=el('button','','<span class="st"><span></span><span></span><span></span></span>');b.id='mstar';b.setAttribute('aria-label','Menü');D.body.appendChild(b);
+  var home=D.getElementById('home'),loaded=!!home;
+  if(!home){home=el('main');home.id='home';D.body.appendChild(home);}
+  home.classList.add('mnav-panel');
+  function fill(){if(loaded)return;loaded=true;
+    fetch('/').then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,'text/html').getElementById('home');if(!d)return;
+      home.innerHTML=d.innerHTML;accordions(home);italicYears(home);});}
+  function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o){fill();home.scrollTop=0;}}
+  b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
+  D.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+  setTimeout(fill,1500);
+}
+
+/* Handy-Startseite: ein Zufallsbild, Tippen zeigt das nächste */
+function mobileSlide(){
+  if(!mob()||!D.body.classList.contains('home')||!ALL.length)return;
+  var box=el('div');box.id='mslide';D.body.insertBefore(box,D.getElementById('home'));
+  var bag=[],cur=null;
+  function next(){if(!bag.length)bag=shuffle(ALL.slice());var p=bag.pop(),im=new Image();im.alt='';im.decoding='async';im.src=p.m;
+    im.onload=function(){box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
+      var old=cur;cur=im;if(old){old.classList.remove('on');setTimeout(function(){old.remove();},1200);}};
+    var q=bag[bag.length-1];if(q){var pre=new Image();pre.src=q.m;}}
+  box.addEventListener('click',next);next();
+}
 /* Start */
 function run(){
   accordions();
   cursor();
+  mobileNav();
+  mobileSlide();
   glitter();
   italicYears(D.body);
   search();
