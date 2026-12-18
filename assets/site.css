@@ -264,3 +264,12 @@ html.m-nav .acc-b li{white-space:normal;margin-bottom:.15em}
 html.m-nav,html.m-nav body{overflow-x:hidden;overscroll-behavior-x:none}
 @supports (overflow:clip){html.m-nav,html.m-nav body,html.m-nav #home.mnav-panel{overflow-x:clip}}
 html.m-nav #home.mnav-panel{overflow-x:hidden;touch-action:pan-y}
+/* Ziehen/Skalieren: nie Text markieren; sichtbarer Skalier-Griff unten rechts */
+html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:none!important}
+.sr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sr .sr-rs{width:30px;height:30px;right:-8px;bottom:-8px;z-index:2}
+.sr .sr-rs::after{content:'';position:absolute;right:8px;bottom:8px;width:11px;height:11px;border:solid #fff;border-width:0 2px 2px 0;filter:drop-shadow(0 0 2px rgba(0,0,0,.5));opacity:.75;transition:opacity .2s,transform .2s}
+.sr:hover .sr-rs::after,.sr .sr-rs:hover::after{opacity:1;transform:translate(2px,2px)}
+#pp i{opacity:.75}
+#pp i::after{filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}
+#pp:hover i{opacity:1}
