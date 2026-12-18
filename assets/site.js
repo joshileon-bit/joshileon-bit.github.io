@@ -71,12 +71,17 @@ function loader(){
   try{sessionStorage.setItem('ljd-fl','1');}catch(x){}
   var fl=el('div');fl.id='fl';if(gate)fl.className='gate';var st=el('div','fl-st');fl.appendChild(st);
   var nm=el('div','fl-n');nm.textContent=gate?'SOON ONLINE':'LEON JOSHUA DREISCHULTE';st.appendChild(nm);D.body.appendChild(fl);
-  var pool=shuffle(ALL.slice()).slice(0,40),imgs=[],i=0,cur=null,done=false;
-  pool.forEach(function(p){var im=new Image();im.decoding='async';im.src=mob()?p.m:p.s;imgs.push(im);});
+  // alle Bilder der Seite in zufälliger Reihenfolge; geladen werden immer nur die nächsten FL_AHEAD voraus
+  var pool=shuffle(ALL.slice()),q={},i=0,cur=null,done=false,FL_AHEAD=16;
+  function get(n){n=n%pool.length;if(!q[n]){var im=new Image();im.decoding='async';im.alt='';im.src=mob()?pool[n].m:pool[n].s;q[n]=im;}return q[n];}
+  for(var k=0;k<FL_AHEAD;k++)get(k);
   function close(){if(done)return;done=true;clearInterval(t);fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
   var t=setInterval(function(){
-    for(var k=0;k<imgs.length;k++){var im=imgs[(i+k)%imgs.length];if(im.complete&&im.naturalWidth){i=(i+k+1)%imgs.length;
-      if(!im.parentNode)st.insertBefore(im,nm);if(cur)cur.classList.remove('on');im.classList.add('on');cur=im;break;}}
+    // nächstes fertig geladenes Bild zeigen (nicht geladene kurz überspringen, sie kommen in der nächsten Runde)
+    for(var k=0;k<FL_AHEAD;k++){var n=(i+k)%pool.length,im=get(n);if(im.complete&&im.naturalWidth){
+      st.insertBefore(im,nm);im.classList.add('on');if(cur&&cur!==im){cur.classList.remove('on');cur.remove();}cur=im;
+      for(var j=i;j<=i+k;j++){var m=j%pool.length;if(q[m]&&q[m]!==im)delete q[m];}delete q[n];
+      i=(n+1)%pool.length;get(i+FL_AHEAD-1);break;}}
   },FL_MS);
   if(!gate){fl.addEventListener('click',close);return;}
   var f=el('form','gf','<input type="password" placeholder="PASSWORD" aria-label="Passwort" autocomplete="current-password"><button type="submit" aria-label="Enter">→</button>');
