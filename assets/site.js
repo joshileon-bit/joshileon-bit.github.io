@@ -167,7 +167,10 @@ var IDX=null;
 function index(){if(IDX)return IDX;IDX=ALL.map(function(x){var p=S.p[x.p];return{x:x,t:' '+norm(x.n+' '+p.t+' '+p.m+' '+p.y+' '+p.s)+' '};});return IDX;}
 function find(q){
   var ws=norm(q).trim().split(' ').filter(Boolean);if(!ws.length)return[];
-  return index().filter(function(e){return ws.every(function(w){return e.t.indexOf(w)>=0;});}).map(function(e){return e.x;});
+  // Wortanfang zählt (demo → demonstration), kurze Wörter bis 3 Buchstaben nur als ganzes Wort (cat ≠ medication/cathedral)
+  function has(t,w){return t.indexOf(' '+w+(w.length<4?' ':''))>=0;}
+  var j=ws.join('');// „me cfs“ findet auch „mecfs“
+  return index().filter(function(e){return ws.every(function(w){return has(e.t,w);})||(ws.length>1&&has(e.t,j));}).map(function(e){return e.x;});
 }
 function lic(x){return'mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('LICENSE REQUEST: '+x.n)+'&body='+encodeURIComponent('Hello Leon,\n\nI would like to license this image:\n'+x.n+'\n('+location.origin+'/'+x.p+'/)\n\nUsage:\nPeriod:\n\nThanks!');}
 function search(){
