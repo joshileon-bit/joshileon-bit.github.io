@@ -244,9 +244,46 @@ function fitLists(){
   if(need>av){var f=parseFloat(getComputedStyle(u).fontSize)*av/need-.2;
     if(f<11)H.classList.add('stack');else H.style.setProperty('--fs',f.toFixed(2)+'px');}
 }
+
+/* Eigener Mauszeiger (nur mit Maus/Trackpad) */
+function cursor(){
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  var c=el('div');c.id='cur';c.appendChild(el('div')).id='cur-dot';c.appendChild(el('div')).id='cur-arr';D.body.appendChild(c);
+  var tx=-99,ty=-99,x=-99,y=-99,shown=false,last=0,raf=0,SEL='a,button,[role="button"],.acc-h,.ph,label,select,#fl,#sra figure';
+  function step(t){var dt=last?Math.min(t-last,64):16.7;last=t;var k=1-Math.pow(.75,dt/16.7);x+=(tx-x)*k;y+=(ty-y)*k;
+    if(Math.abs(tx-x)<.1&&Math.abs(ty-y)<.1){x=tx;y=ty;}c.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    if(x===tx&&y===ty){raf=0;last=0;return;}raf=requestAnimationFrame(step);}
+  D.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;tx=e.clientX;ty=e.clientY;if(e.buttons){x=tx;y=ty;}
+    if(!shown){x=tx;y=ty;shown=true;c.classList.add('on');H.classList.add('has-cur');}if(!raf)raf=requestAnimationFrame(step);},{passive:true});
+  D.documentElement.addEventListener('mouseleave',function(){c.classList.remove('on');shown=false;H.classList.remove('has-cur');});
+  D.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest(SEL);c.classList.toggle('big',!!t);});
+  D.addEventListener('pointerdown',function(){c.classList.add('down');});
+  D.addEventListener('pointerup',function(){c.classList.remove('down');});
+}
+/* Name glitzert: ein Lichtstreif gleitet beim Scrollen weich über die Schrift */
+function glitter(){
+  var a=D.getElementById('name');if(!a)return;
+  var g=el('span','gl');g.textContent=a.textContent;a.textContent='';a.appendChild(g);
+  var ph=.83,v=0,dir=1,raf=0,last=0,ly=scrollY,lty=null;
+  function set(){var w=g.offsetWidth*3;g.style.backgroundPosition=(-(ph%1)*w)+'px 0';g.style.setProperty('--gl',Math.min(1,Math.abs(v)*14).toFixed(3));}
+  function step(t){var dt=last?Math.min(t-last,64)/16.7:1;last=t;
+    ph+=v*dt;v*=Math.pow(.94,dt);
+    // in Ruhe gleitet der Streif sanft aus der Schrift hinaus (Phase .83 = unsichtbar)
+    if(Math.abs(v)<.012){var tgt=(dir>0?Math.ceil(ph-.83):Math.floor(ph-.83))+.83,rem=tgt-ph,sp=Math.max(.0025,Math.min(.012,Math.abs(rem)*.07))*dt;
+      if(Math.abs(rem)<=sp){ph=tgt;v=0;set();raf=0;last=0;return;}v=0;ph+=dir*sp;}
+    set();raf=requestAnimationFrame(step);}
+  function kick(d){if(d)dir=d>0?1:-1;v+=Math.max(-.02,Math.min(.02,d*.00012));v=Math.max(-.045,Math.min(.045,v));if(!raf)raf=requestAnimationFrame(step);}
+  addEventListener('scroll',function(){var y=scrollY;kick(y-ly);ly=y;},{passive:true});
+  addEventListener('wheel',function(e){if(scrollY<=0||innerHeight+scrollY>=D.documentElement.scrollHeight-1||e.target.closest('#strip'))kick(e.deltaY||e.deltaX);},{passive:true});
+  addEventListener('touchmove',function(e){var y=e.touches[0].clientY;if(lty!=null)kick((lty-y)*2);lty=y;},{passive:true});
+  addEventListener('touchend',function(){lty=null;},{passive:true});
+  set();setTimeout(function(){kick(120);},900);
+}
 /* Start */
 function run(){
   accordions();
+  cursor();
+  glitter();
   italicYears(D.body);
   search();
   ticker();
