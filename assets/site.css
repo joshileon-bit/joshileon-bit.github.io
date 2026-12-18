@@ -168,7 +168,6 @@ body.project{overflow:hidden}
   .ph img{width:100%;height:auto}
   #fl .fl-st{inset:0;width:auto;height:auto}
   #fl img{object-fit:cover}
-  .sr{width:42vw!important;height:auto!important}
   #sra .sra-g{column-width:140px}
   #tpage{padding-top:110px}
 }
@@ -206,14 +205,19 @@ html.m-nav #mstar{display:block;position:fixed;top:calc(env(safe-area-inset-top)
 #mstar.open .st span:nth-child(1){transform:rotate(90deg) scaleY(0);opacity:0}
 #mstar.open .st span:nth-child(2){transform:rotate(45deg) scaleY(1.08)}
 #mstar.open .st span:nth-child(3){transform:rotate(-45deg) scaleY(1.08)}
-html.m-nav #home.mnav-panel{position:fixed!important;inset:0;z-index:45;margin:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);padding:120px var(--pad) calc(80px + env(safe-area-inset-bottom))!important;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s}
+html.m-nav #home.mnav-panel{position:fixed!important;inset:0;z-index:45;margin:0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);padding:80px var(--pad) calc(80px + env(safe-area-inset-bottom))!important;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s}
 html.m-nav.mnav-open #home.mnav-panel{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s}
 html.m-nav #home.mnav-panel>*{flex-shrink:0;opacity:0;transform:translateY(16px);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .55s ease}
 html.m-nav.mnav-open #home.mnav-panel>*{opacity:1;transform:none}
 html.m-nav.mnav-open,html.m-nav.mnav-open body{overflow:hidden}
 html.m-nav.mnav-open #top{position:fixed;z-index:60}
-html.m-nav #srch{display:none}
-html.m-nav.mnav-open #srch{display:flex}
+html.m-nav #srch{position:static;display:flex;margin:0}
+html.m-nav #srm{position:static;margin-top:8px;min-height:1em}
+html.m-nav #msr{margin-bottom:22px}
+html.m-nav.mnav-open #top{background:var(--bg);padding-bottom:12px}
+html.m-nav .sr .sr-lic,html.m-nav .sr .sr-cap{opacity:1}
+html.m-nav .sr .sr-rs{width:36px;height:36px;right:-10px;bottom:-10px}
+html.m-nav .sr .sr-rs::after{content:'';position:absolute;right:10px;bottom:10px;width:10px;height:10px;border:solid #fff;border-width:0 2px 2px 0}
 #mslide{display:none}
 html.m-nav #mslide{display:block;position:relative;margin:64px 0 0;height:125vw;overflow:hidden;transition:height .6s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent}
 #mslide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transition:opacity 1.1s cubic-bezier(.4,0,.2,1)}
@@ -222,3 +226,6 @@ html.m-nav #mslide{display:block;position:relative;margin:64px 0 0;height:125vw;
 html.m-nav .mth{display:block;width:100vw;margin:10px 0 30px calc(-1*var(--pad) - 1.4em);line-height:0;-webkit-tap-highlight-color:transparent}
 html.m-nav .mth img{width:100%;height:auto;background:rgba(255,255,255,.06)}
 html.m-nav .mth:active{opacity:.8}
+/* INFO offen: Foto darf über den Bereich hinaus gezogen werden (nicht abschneiden) */
+.s-info.open>.acc-b>.acc-i{animation:ovf 0s linear .46s forwards}
+@keyframes ovf{to{overflow:visible}}
