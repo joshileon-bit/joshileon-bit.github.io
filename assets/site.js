@@ -166,7 +166,7 @@ function project(){
 /* ===== Suche ===== */
 function norm(s){return(s||'').normalize('NFC').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ');}
 var IDX=null;
-function index(){if(IDX)return IDX;IDX=ALL.map(function(x){var p=S.p[x.p];return{x:x,t:' '+norm(x.n+' '+p.t+' '+p.m+' '+p.y+' '+p.s)+' '};});return IDX;}
+function index(){if(IDX)return IDX;IDX=ALL.map(function(x){return{x:x,t:' '+norm(x.n)+' '};});// nur der Bildtitel (Dateiname), nicht Projekt-/Commission-Titelreturn IDX;}
 function find(q){
   var ws=norm(q).trim().split(' ').filter(Boolean);if(!ws.length)return[];
   // Wortanfang zählt (demo → demonstration), kurze Wörter bis 3 Buchstaben nur als ganzes Wort (cat ≠ medication/cathedral)
