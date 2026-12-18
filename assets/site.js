@@ -44,7 +44,9 @@ function italicYears(root){
 function accordions(){
   D.querySelectorAll('.acc-h').forEach(function(b){
     b.addEventListener('click',function(){
-      var a=b.parentNode;a.classList.toggle('open');
+      var a=b.parentNode,o=!a.classList.contains('open');
+      if(o&&a.classList.contains('main'))D.querySelectorAll('.acc.main.open').forEach(function(x){if(x!==a){x.classList.remove('open');try{var q=JSON.parse(sessionStorage.getItem('ljd-acc')||'{}');q[x.querySelector('.acc-h').textContent]=false;sessionStorage.setItem('ljd-acc',JSON.stringify(q));}catch(e){}}});
+      a.classList.toggle('open',o);
       try{var st=JSON.parse(sessionStorage.getItem('ljd-acc')||'{}');st[b.textContent]=a.classList.contains('open');sessionStorage.setItem('ljd-acc',JSON.stringify(st));}catch(x){}
     });
   });
@@ -226,6 +228,16 @@ function lighttable(){
     pp.addEventListener('pointerup',up,{once:true});pp.addEventListener('pointercancel',up,{once:true});
   });
 }
+
+/* Commissions-Liste: immer einzeilig — wird es zu lang, wird die Schrift dieser Liste etwas kleiner */
+function fitLists(){
+  if(mob())return;
+  D.querySelectorAll('.s-commissions .acc-b ul').forEach(function(u){
+    u.style.fontSize='';
+    var need=u.scrollWidth,av=u.closest('.acc-b').clientWidth-parseFloat(getComputedStyle(u.closest('.acc-b')).paddingLeft);
+    if(need>av)u.style.fontSize=Math.max(10,parseFloat(getComputedStyle(u).fontSize)*av/need-.2)+'px';
+  });
+}
 /* Start */
 function run(){
   accordions();
@@ -234,6 +246,7 @@ function run(){
   ticker();
   loader();
   hover();
+  fitLists();addEventListener('resize',fitLists);
   lighttable();
   project();
 }
