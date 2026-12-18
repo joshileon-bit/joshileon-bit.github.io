@@ -5,7 +5,7 @@ var D=document,H=D.documentElement,S=window.SITE||{p:{}};
 // ---------- EINSTELLUNGEN ----------
 var FL_MS=90;            // Loader: Millisekunden pro Bild
 var TICKER_SPEED=70;     // Laufband: Pixel pro Sekunde
-var HOVER_DIM_AFTER=3000;// Hover-Bild wird nach so vielen ms leicht durchlässig
+var HOVER_SPEED=2600;// Hover-Slideshow: ms pro Bild
 var SEARCH_PH='SEARCH ARCHIVE — LICENSE VIA EMAIL';
 var SEARCH_MAX=24;
 var LICENSE_MAIL='contact@dreischulte.com';
@@ -91,8 +91,7 @@ function hover(){
       var x=list[k++%list.length],im=new Image();im.src=x[5]||x[0];
       im.onload=function(){if(act!==p||!timer)return;hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});hv.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});};
     }
-    step();timer=setInterval(step,1400);
-    dimT=setTimeout(function(){hv.classList.add('dim');},HOVER_DIM_AFTER);
+    step();timer=setInterval(step,HOVER_SPEED);
   }
   function hide(){act=null;clearInterval(timer);timer=null;clearTimeout(dimT);hv.classList.remove('dim');hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});}
   // ein einziger Wächter für die ganze Startseite: zeigt immer genau das Projekt unter der Maus
@@ -241,7 +240,9 @@ function fitLists(){
   if(mob())return;
   var u=D.querySelector('.s-commissions .acc-b ul');if(!u)return;
   var b=u.closest('.acc-b'),need=u.scrollWidth,av=b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft);
-  if(need>av)H.style.setProperty('--fs',Math.max(10,parseFloat(getComputedStyle(u).fontSize)*av/need-.2).toFixed(2)+'px');
+  H.classList.remove('stack');
+  if(need>av){var f=parseFloat(getComputedStyle(u).fontSize)*av/need-.2;
+    if(f<11)H.classList.add('stack');else H.style.setProperty('--fs',f.toFixed(2)+'px');}
 }
 /* Start */
 function run(){

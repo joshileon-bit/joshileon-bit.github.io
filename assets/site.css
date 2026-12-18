@@ -53,11 +53,10 @@ html{animation:ptIn .6s var(--ease) both}
 
 /* Hover-Bild Startseite */
 #hv{position:fixed;inset:0;bottom:34px;pointer-events:none;z-index:8}
-#hv img{position:absolute;top:0;height:100%;width:auto;max-width:100vw;object-fit:contain;opacity:0;transition:opacity .35s var(--ease)}
+#hv img{position:absolute;top:0;height:100%;width:auto;max-width:100vw;object-fit:contain;opacity:0;transition:opacity .6s var(--ease)}
 #hv.r img{right:0;object-position:right top}
 #hv.l img{left:0;object-position:left top}
 #hv img.on{opacity:1}
-#hv.dim img.on{opacity:.82;transition:opacity 1.6s ease}
 
 /* Lichttisch-Foto */
 #pp{position:absolute;z-index:6;width:min(260px,18vw);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;line-height:0;transition:scale .45s var(--ease),box-shadow .45s ease}
@@ -168,3 +167,11 @@ body.project{overflow:hidden}
   #sra .sra-g{column-width:140px}
   #tpage{padding-top:110px}
 }
+
+/* zu schmales Fenster: Listen untereinander statt in Spalten */
+.stack .acc-b ul,.stack .s-projects .acc-b ul,.stack .s-books .acc-b ul{display:block;width:auto}
+.stack .acc-b li{display:block;margin-bottom:.6em}
+.stack .acc-b .t{display:inline}
+.stack .acc-b .k,.stack .acc-b .r{display:inline;white-space:normal}
+.stack .acc-b .k:not(:empty)+.r{margin-left:.9em}
+.stack .acc-b .m{display:block;white-space:normal;padding:0;margin:0}
