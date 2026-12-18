@@ -255,3 +255,4 @@ html.locked body>*:not(#fl):not(#cur):not(script){visibility:hidden!important}
 @keyframes gshake{10%,90%{transform:translateX(calc(-50% - 2px))}20%,80%{transform:translateX(calc(-50% + 4px))}30%,50%,70%{transform:translateX(calc(-50% - 8px))}40%,60%{transform:translateX(calc(-50% + 8px))}}
 /* Aufklappen: nur in der Höhe abschneiden, seitlich nie (randlose Vorschaubilder springen nicht mehr) */
 @supports (overflow:clip){.acc-i{overflow:visible;overflow-y:clip}}
+html.m-nav .s-commissions li>a.t{display:block;white-space:nowrap;width:max-content;max-width:none}
