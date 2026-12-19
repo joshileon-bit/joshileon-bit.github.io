@@ -455,6 +455,29 @@ function run(){
   if(H.classList.contains('locked')){loader(page);return;}
   page();loader();
 }
+
+/* Shop: Übersicht filtern, Produktseite (Größe wählen, Kaufen über Stripe-Link oder per E-Mail) */
+function shop(){
+  var sh=D.getElementById('shop');
+  if(sh){var tabs=sh.querySelectorAll('.sh-tabs button'),cards=sh.querySelectorAll('.sc');
+    function sel(c){tabs.forEach(function(b){b.classList.toggle('on',b.dataset.cat===c);});cards.forEach(function(a){a.style.display=!c||a.dataset.cat===c?'':'none';});}
+    tabs.forEach(function(b){b.addEventListener('click',function(){sel(b.dataset.cat);history.replaceState(null,'',b.dataset.cat?'#'+b.dataset.cat:location.pathname);});});
+    var h=decodeURIComponent(location.hash.slice(1));if(h&&[].some.call(tabs,function(b){return b.dataset.cat===h;}))sel(h);}
+  var pr=D.getElementById('prod');if(!pr)return;
+  var P;try{P=JSON.parse(D.getElementById('prod-data').textContent);}catch(x){return;}
+  var cur=0,price=pr.querySelector('.pr'),buy=pr.querySelector('.pi-buy');
+  function upd(){var z=P.sz[cur];if(!z)return;if(price)price.textContent=z.price!=null?'€ '+String(z.price).replace('.',','):'';
+    if(buy&&buy.dataset.mail==='order')buy.textContent=z.link?'BUY NOW':'ORDER VIA EMAIL';}
+  pr.querySelectorAll('.pi-sz button').forEach(function(b){b.addEventListener('click',function(){cur=+b.dataset.i;pr.querySelectorAll('.pi-sz button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});upd();});});
+  upd();
+  if(buy)buy.addEventListener('click',function(e){e.preventDefault();var z=P.sz[cur]||{},name=P.t+(P.y?', '+P.y:''),url;
+    if(buy.dataset.mail==='order'&&z.link){url=z.link;}
+    else if(buy.dataset.mail==='order'){url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('Order: '+name+(z.label?' – '+z.label:''))+'&body='+encodeURIComponent('Hello Leon,\n\nI would like to order:\n'+name+(z.label?'\nSize: '+z.label:'')+(z.price!=null?'\nPrice: € '+z.price+' ('+P.note.toLowerCase()+')':'')+'\nQuantity: 1\n\nName:\nShipping address:\n\nThank you!');}
+    else{url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('Next edition: '+name)+'&body='+encodeURIComponent('Hello Leon,\n\nplease let me know about the next edition / restock of '+name+'.\n\nThank you!');}
+    buy.dataset.go=url;if(!window.LJD_TEST)location.href=url;});
+  var figs=[].slice.call(pr.querySelectorAll('.pg img')),list=figs.map(function(im){return{s:im.currentSrc||im.src,l:im.dataset.l};});
+  figs.forEach(function(im,i){im.addEventListener('click',function(){list[i].s=im.currentSrc||im.src;lightbox(list,i);});});
+}
 function page(){
   accordions();
   mobileNav();
@@ -466,6 +489,7 @@ function page(){
   fitLists();addEventListener('resize',fitLists);
   lighttable();
   project();
+  shop();
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',run);else run();
 })();
