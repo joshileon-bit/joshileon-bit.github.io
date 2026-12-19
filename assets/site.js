@@ -267,14 +267,15 @@ function printShop(f){
   'PRINT SHOP'.split('').forEach(function(c){var s=el('span');s.setAttribute('aria-hidden','true');s.textContent=c===' '?'\u00a0':c;a.appendChild(s);});
   f.insertBefore(a,f.firstChild);
   var MAX=matchMedia('(prefers-reduced-motion: reduce)').matches?4:9;
-  var ls=[].slice.call(a.children),amp=0,ph=0,lastY=scrollY,lastT=performance.now(),run=false;
+  var ls=[].slice.call(a.children),amp=0,ph=0,lastT=performance.now(),run=false;
   function tick(){
     amp*=0.92;ph+=0.22;
     ls.forEach(function(s,i){var y=Math.sin(ph-i*0.55)*amp;s.style.transform='translateY('+y.toFixed(2)+'px) skewX('+(-Math.min(amp,8)*2.2).toFixed(1)+'deg)';});
     if(amp>0.05)requestAnimationFrame(tick);else{run=false;ls.forEach(function(s){s.style.transform='';});}
   }
   function kick(v){amp=Math.min(MAX,amp+v);if(!run){run=true;requestAnimationFrame(tick);}}
-  addEventListener('scroll',function(){var now=performance.now(),dy=Math.abs(scrollY-lastY),dt=Math.max(16,now-lastT);lastY=scrollY;lastT=now;kick(Math.min(3,dy/dt*1.6));},{passive:true});
+  var lastS=new WeakMap();
+  D.addEventListener('scroll',function(e){var t=e.target,y=(t===D||t===D.documentElement)?scrollY:(t.scrollTop||0)+(t.scrollLeft||0),p=lastS.has(t)?lastS.get(t):y,now=performance.now(),dt=Math.max(16,now-lastT);lastS.set(t,y);lastT=now;kick(Math.min(3,Math.abs(y-p)/dt*1.6));},{passive:true,capture:true});
   addEventListener('wheel',function(e){kick(Math.min(2.5,Math.abs(e.deltaY)/60));},{passive:true});
   a.addEventListener('mouseenter',function(){kick(4);});
 }

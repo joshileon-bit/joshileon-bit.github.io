@@ -421,3 +421,16 @@ body.shop #top,body.product #top{background:var(--bg)}
 /* ausverkauft: Vorschau ausgegraut */
 .sc.sold .sc-pic img{opacity:.55;filter:grayscale(.6)}
 .sc.sold:hover .sc-pic img{opacity:.75}
+/* Produktseite am Computer: links Bilder, rechts Text – jede Seite scrollt für sich, mit eigener Scrollleiste */
+@media (min-width:769px) and (hover:hover){
+  html:has(body.product){overflow:hidden;scrollbar-gutter:auto}
+  body.product{overflow:hidden;height:100vh;height:100dvh}
+  body.product #prod{position:fixed;left:0;right:0;top:0;bottom:34px;padding:0 0 0 var(--pad);gap:0 4vw;align-items:stretch}
+  body.product #prod .pg,body.product #prod .pi{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+  body.product #prod .pg{padding:calc(var(--pad)*4.5) 14px 60px 0}
+  body.product #prod .pi{position:static;padding:calc(var(--pad)*4.5) var(--pad) 60px 0}
+  body.product #prod .pg::-webkit-scrollbar,body.product #prod .pi::-webkit-scrollbar{width:6px;background:transparent}
+  body.product #prod .pg::-webkit-scrollbar-thumb,body.product #prod .pi::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:3px}
+  body.product #prod .pg::-webkit-scrollbar-thumb:hover,body.product #prod .pi::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.5)}
+  body.product #prod .pg img{max-height:calc(100vh - 180px)}
+}
