@@ -85,7 +85,7 @@ function loader(onOpen){
       i=(n+1)%pool.length;break;}}
     feed();
   },FL_MS);
-  if(!gate){fl.addEventListener('click',close);return;}
+  if(!gate){/* schon beim Drücken schließen: Safari verliert den Klick, wenn das Bild darunter gerade wechselt */fl.addEventListener('pointerdown',close);fl.addEventListener('click',close);D.addEventListener('keydown',function k(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){D.removeEventListener('keydown',k);close();}});return;}
   var f=el('form','gf','<input type="password" placeholder="PASSWORD" aria-label="Passwort" autocomplete="current-password"><button type="submit" aria-label="Enter">→</button>');
   fl.appendChild(f);var inp=f.querySelector('input');
   setTimeout(function(){if(!mob())inp.focus();},400);
