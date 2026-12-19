@@ -164,6 +164,14 @@ function lightbox(list,idx){
 /* Projektseite */
 function project(){
   var strip=D.getElementById('strip');if(!strip)return;
+  /* Hinweis unten links: Pfeiltasten. Verschwindet, sobald man sie einmal benutzt hat (merkt sich der Browser) */
+  var kh=null,khT=0,used=false;try{used=localStorage.getItem('ljd-keys')==='1';}catch(e){}
+  if(!mob()&&!used&&strip.querySelectorAll('.ph').length>1){
+    kh=D.createElement('div');kh.id='kh';kh.setAttribute('aria-hidden','true');
+    kh.innerHTML='<span class="k kl">&larr;</span><span class="k kr">&rarr;</span><span class="kt">'+'USE ARROW KEYS'.split('').map(function(c,i){return'<b style="--i:'+i+'">'+(c===' '?'&nbsp;':c)+'</b>';}).join('')+'</span>';
+    D.body.appendChild(kh);setTimeout(function(){kh.classList.add('on');},1400);}
+  function keyHint(k){if(!kh)return;var c=kh.querySelector(k==='ArrowLeft'?'.kl':'.kr');if(c){c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');}
+    try{localStorage.setItem('ljd-keys','1');}catch(e){}clearTimeout(khT);khT=setTimeout(function(){kh.classList.add('out');setTimeout(function(){kh.remove();kh=null;},900);},1600);}
   var figs=[].slice.call(strip.querySelectorAll('.ph img'));
   var byL={};ALL.forEach(function(a){byL[a.l]=a;});
   var list=figs.map(function(im){var a=byL[im.dataset.l]||{};return{s:im.currentSrc||im.src,l:im.dataset.l,id:a.id,n:a.n,p:a.p,w:a.w,h:a.h};});
@@ -185,7 +193,8 @@ function project(){
   var phs=[].slice.call(strip.querySelectorAll('.ph')),snapT=0,snapping=false,lastSL=strip.scrollLeft,dir=1;
   function points(){var max=strip.scrollWidth-strip.clientWidth,w=strip.clientWidth,pts=[0];
     phs.forEach(function(f){var t=f.offsetLeft+f.offsetWidth-w;if(t>0&&t<max-1)pts.push(Math.round(t));});pts.push(max);return pts;}
-  function goTo(t){snapping=true;strip.scrollTo({left:t,behavior:'smooth'});clearTimeout(snapT);snapT=setTimeout(function(){snapping=false;},700);}
+  var kt=null;/* Ziel der laufenden Tasten-Fahrt */
+  function goTo(t){snapping=true;strip.scrollTo({left:t,behavior:'smooth'});clearTimeout(snapT);snapT=setTimeout(function(){snapping=false;kt=null;},1400);}
   function snap(){if(mob()||down)return;var x=strip.scrollLeft,pts=points(),best=null;
     // in Scrollrichtung zum nächsten Abschluss, wenn er nah ist; sonst zum nächstgelegenen
     pts.forEach(function(p){if(best===null||Math.abs(p-x)<Math.abs(best-x))best=p;});
@@ -193,13 +202,15 @@ function project(){
     if(ahead!==undefined&&Math.abs(ahead-x)<strip.clientWidth*.35)best=ahead;
     if(Math.abs(best-x)>1)goTo(best);}
   var idle=0;
-  strip.addEventListener('wheel',function(){snapping=false;},{passive:true});strip.addEventListener('mousedown',function(){snapping=false;clearTimeout(idle);});
-  strip.addEventListener('scroll',function(){var x=strip.scrollLeft;if(x!==lastSL)dir=x>lastSL?1:-1;lastSL=x;if(snapping)return;clearTimeout(idle);idle=setTimeout(snap,160);},{passive:true});
+  strip.addEventListener('wheel',function(){snapping=false;kt=null;},{passive:true});strip.addEventListener('mousedown',function(){snapping=false;clearTimeout(idle);});
+  strip.addEventListener('scroll',function(){var x=strip.scrollLeft;if(x!==lastSL)dir=x>lastSL?1:-1;lastSL=x;if(snapping){if(kt!==null&&Math.abs(x-kt)<2){kt=null;clearTimeout(snapT);snapT=setTimeout(function(){snapping=false;},120);}return;}clearTimeout(idle);idle=setTimeout(snap,160);},{passive:true});
   addEventListener('mouseup',function(){if(moved>6){clearTimeout(idle);idle=setTimeout(snap,60);}});
   addEventListener('resize',function(){clearTimeout(idle);idle=setTimeout(snap,200);});
   D.addEventListener('keydown',function(e){if(LB&&LB.classList.contains('on'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-    var x=strip.scrollLeft,pts=points(),t=e.key==='ArrowRight'?pts.filter(function(p){return p>x+2;})[0]:pts.filter(function(p){return p<x-2;}).pop();
-    if(t!==undefined){e.preventDefault();goTo(t);}});
+    var ae=D.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.value)return;/* im Suchfeld mit Text: Cursor bewegen */
+    /* während einer Fahrt vom Ziel aus weiterzählen, damit schnelles Drücken nicht verschluckt wird */
+    var x=kt!==null?kt:strip.scrollLeft,pts=points(),t=e.key==='ArrowRight'?pts.filter(function(p){return p>x+2;})[0]:pts.filter(function(p){return p<x-2;}).pop();
+    e.preventDefault();if(t!==undefined){kt=t;goTo(t);}keyHint(e.key);});
 }
 
 /* ===== Suche ===== */

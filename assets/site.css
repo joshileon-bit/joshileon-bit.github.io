@@ -434,3 +434,18 @@ body.shop #top,body.product #top{background:var(--bg)}
   body.product #prod .pg::-webkit-scrollbar-thumb:hover,body.product #prod .pi::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.5)}
   body.product #prod .pg img{max-height:calc(100vh - 180px)}
 }
+
+/* ===== Pfeiltasten-Hinweis (Filmstreifen, nur Desktop) ===== */
+#kh{position:fixed;left:var(--pad);bottom:calc(34px + 18px);z-index:40;display:flex;align-items:center;gap:6px;pointer-events:none;mix-blend-mode:difference;color:#fff;font-size:11px;letter-spacing:.08em;opacity:0;filter:blur(6px);transform:translateY(8px);transition:opacity .9s var(--ease),filter .9s var(--ease),transform .9s var(--ease)}
+#kh.on{opacity:1;filter:blur(0);transform:none}
+#kh.out{opacity:0;filter:blur(8px);transform:translateX(-14px);transition-duration:.8s}
+#kh .k{display:inline-flex;align-items:center;justify-content:center;width:24px;height:22px;border:1px solid currentColor;border-radius:4px;font-size:12px;line-height:1;animation:khTap 2.8s var(--ease) infinite}
+#kh .kr{animation-delay:1.4s}
+#kh .k.hit{animation:khHit .5s var(--ease)}
+#kh .kt{margin-left:8px;display:inline-flex;font-style:italic}
+#kh .kt b{font-weight:inherit;display:inline-block;animation:khWave 2.8s var(--ease) infinite;animation-delay:calc(var(--i)*55ms)}
+@keyframes khTap{0%,18%,100%{transform:none;background:transparent;color:#fff}8%{transform:translateY(2px) scale(.92);background:#fff;color:#000}}
+@keyframes khHit{0%{transform:scale(.85);background:#fff;color:#000}100%{transform:none;background:transparent;color:#fff}}
+@keyframes khWave{0%,30%,100%{transform:none;opacity:1}12%{transform:translateY(-3px);opacity:.55}}
+@media (prefers-reduced-motion:reduce){#kh .k,#kh .kt b{animation:none}}
+@media (max-width:768px),(hover:none){#kh{display:none}}
