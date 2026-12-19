@@ -68,7 +68,6 @@ function loader(onOpen){
   var gate=H.classList.contains('locked');
   var seen;try{seen=sessionStorage.getItem('ljd-fl');}catch(x){}
   if(!gate&&(seen||!ALL.length||!D.body.classList.contains('home')))return;
-  try{sessionStorage.setItem('ljd-fl','1');}catch(x){}
   var fl=el('div');fl.id='fl';if(gate)fl.className='gate';var st=el('div','fl-st');fl.appendChild(st);
   var nm=el('div','fl-n');nm.textContent=gate?'SOON ONLINE':'LEON JOSHUA DREISCHULTE';st.appendChild(nm);D.body.appendChild(fl);
   // alle Bilder der Seite in zufälliger Reihenfolge; geladen werden immer nur die nächsten FL_AHEAD voraus
@@ -76,7 +75,7 @@ function loader(onOpen){
   function get(n){n=n%pool.length;if(!q[n]){var im=new Image();im.decoding='async';im.alt='';im.src=pool[n].s;q[n]=im;}return q[n];}
   var hi=0;get(0);
   function feed(){var busy=0;for(var m in q)if(!q[m].complete)busy++;while(busy<3&&hi<i+FL_AHEAD){get(++hi);busy++;}}
-  function close(){if(done)return;done=true;clearInterval(t);fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
+  function close(){if(done)return;done=true;/* erst als gesehen merken, wenn wirklich weggeklickt */try{sessionStorage.setItem('ljd-fl','1');}catch(x){}clearInterval(t);fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
   var t=setInterval(function(){
     // nächstes fertig geladenes Bild zeigen (nicht geladene kurz überspringen, sie kommen in der nächsten Runde)
     for(var k=0;k<FL_AHEAD;k++){var n=(i+k)%pool.length,im=get(n);if(im.complete&&im.naturalWidth){
