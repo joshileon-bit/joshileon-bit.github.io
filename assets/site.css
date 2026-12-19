@@ -32,7 +32,7 @@ html{animation:ptIn .6s var(--ease) both}
 .acc.open>.acc-h::before{transform:rotate(45deg)}
 .acc-b{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s var(--ease),opacity .35s ease,visibility 0s linear .45s;padding-left:1.4em}
 .acc-i{overflow:hidden;min-height:0}
-.acc.open>.acc-b{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .45s var(--ease),opacity .35s ease,visibility 0s}
+.acc.open>.acc-b{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.16,1,.3,1),opacity .2s ease-out,visibility 0s}
 /* Listen: Kopf | Titel | Medium + Jahr — alles einzeilig, Spalten bündig */
 .acc-b ul{display:grid;grid-template-columns:max-content max-content max-content;column-gap:1.6em;justify-content:start;width:max-content}
 .acc-b li,.acc-b .t{display:contents}
@@ -229,7 +229,7 @@ html.m-nav #mslide{display:block;position:relative;margin:64px 0 0;height:125vw;
 html.m-nav .mth{display:block;width:100vw;margin:10px 0 30px calc(-1*var(--pad) - 1.4em);line-height:0;-webkit-tap-highlight-color:transparent}
 html.m-nav .mth img{width:100%;height:auto;background:rgba(255,255,255,.06)}
 /* INFO offen: Foto darf über den Bereich hinaus gezogen werden (nicht abschneiden) */
-.acc.open>.acc-b>.acc-i{animation:ovf 0s linear .46s forwards}
+.acc.open>.acc-b>.acc-i{animation:ovf 0s linear .41s forwards}
 @keyframes ovf{to{overflow:visible}}
 /* Touch: Antippen gibt Rückmeldung, ohne die Farben der Bilder zu verändern */
 @media (hover:none){
@@ -275,3 +275,9 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 #pp i{opacity:.75}
 #pp i::after{filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}
 #pp:hover i{opacity:1}
+
+/* Scrollbalken: unaufdringlich und überall gleich, ohne dass sich die Breite verschiebt */
+@media (hover:hover) and (pointer:fine){html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4)}}
