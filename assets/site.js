@@ -70,8 +70,8 @@ function ticker(){
 /* Loader mit schnellem Bilderlauf (bei aktiver Sperre: "SOON ONLINE" + Passwortfeld) */
 function loader(onOpen){
   var gate=H.classList.contains('locked');
-  /* kommt bei jedem Laden der Startseite */
-  if(!gate&&(!ALL.length||!D.body.classList.contains('home')))return;
+  /* nur bei bewusstem Neuladen oder Besuch von außen (LJD_SL), nicht beim Klick auf den Namen innerhalb der Seite */
+  if(!gate&&(!ALL.length||!D.body.classList.contains('home')||window.LJD_SL===false))return;
   var fl=el('div');fl.id='fl';if(gate)fl.className='gate';var st=el('div','fl-st');fl.appendChild(st);
   var nm=el('div','fl-n');nm.textContent=gate?'SOON ONLINE':'LEON JOSHUA DREISCHULTE';st.appendChild(nm);D.body.appendChild(fl);
   // alle Bilder der Seite in zufälliger Reihenfolge; geladen werden immer nur die nächsten FL_AHEAD voraus
