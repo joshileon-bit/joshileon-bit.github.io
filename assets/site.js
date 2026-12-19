@@ -214,18 +214,20 @@ function licensePanel(items){
     LP.addEventListener('click',function(e){if(e.target===LP)closeLP();});
     D.addEventListener('keydown',function(e){if(e.key==='Escape'&&LP.classList.contains('on')){e.stopPropagation();e.preventDefault();closeLP();}},true);}
   function closeLP(){LP.classList.remove('on');}
+  var SHOW=!!L.show,PL=SHOW?L.pl:L.pl.concat([['Other · special request',0]]);
   var st={use:0,pl:-1,reach:1};
   function opts(name,arr,fmt){return arr.map(function(o,i){var lab=o[0].split(' · ');return'<button type="button" data-g="'+name+'" data-i="'+i+'"><span>'+esc(lab[0])+(lab[1]?' <i>'+esc(lab[1])+'</i>':'')+'</span>'+(fmt?'<em>'+fmt(o[1])+'</em>':'')+'</button>';}).join('');}
   LP.innerHTML='<div class="lp-box"><button type="button" class="lp-x" aria-label="schließen">×</button>'+
     '<div class="lp-h">LICENSE REQUEST</div>'+
     '<div class="lp-imgs"></div>'+
-    '<label class="lp-l">IMAGE ID(S)<input class="lp-ids" type="text" autocomplete="off" spellcheck="false"></label><div class="lp-hint">ADD MORE IDS SEPARATED BY COMMAS — EACH ADDITIONAL IMAGE −'+L.disc+' %</div>'+
-    '<div class="lp-l">USE</div><div class="lp-g lp-2">'+opts('use',L.use,function(v){return v===1?'':'× '+String(v).replace('.',',');})+'</div>'+
-    '<div class="lp-l">PLACEMENT</div><div class="lp-g">'+opts('pl',L.pl,function(v){return eur(v);})+'</div>'+
-    '<div class="lp-l">REACH</div><div class="lp-g lp-3">'+opts('reach',L.reach,function(v){return v===1?'':'× '+String(v).replace('.',',');})+'</div>'+
+    '<label class="lp-l">IMAGE ID(S)<input class="lp-ids" type="text" autocomplete="off" spellcheck="false"></label><div class="lp-hint">ADD MORE IDS SEPARATED BY COMMAS'+(SHOW?' — EACH ADDITIONAL IMAGE −'+L.disc+' %':'')+'</div>'+
+    '<div class="lp-l">USE</div><div class="lp-g lp-2">'+opts('use',L.use,SHOW&&function(v){return v===1?'':'× '+String(v).replace('.',',');})+'</div>'+
+    '<div class="lp-l">PLACEMENT</div><div class="lp-g">'+opts('pl',PL,SHOW&&function(v){return v?eur(v):'';})+'</div>'+
+    '<div class="lp-l">REACH</div><div class="lp-g lp-3">'+opts('reach',L.reach,SHOW&&function(v){return v===1?'':'× '+String(v).replace('.',',');})+'</div>'+
+    '<label class="lp-l">NOTE / SPECIAL REQUESTS <span class="lp-opt">OPTIONAL</span><textarea class="lp-note" rows="3" placeholder="PUBLICATION, DATE, EXCLUSIVITY, DURATION, PRINT RUN …"></textarea></label>'+
     '<div class="lp-sum"><span class="lp-p">SELECT A PLACEMENT</span><span class="lp-n"></span></div>'+
-    '<button type="button" class="lp-go" disabled>REQUEST VIA EMAIL</button>'+
-    '<div class="lp-foot">ONE-TIME USE, PRINT AND DIGITAL IN CONTEXT. EXCLUSIVE RIGHTS, LONGER PERIODS, POSTERS AND VIDEO ON REQUEST — JUST ADD A NOTE IN THE EMAIL. FINAL OFFER BY EMAIL.</div></div>';
+    '<button type="button" class="lp-go" disabled>'+(SHOW?'REQUEST VIA EMAIL':'REQUEST A QUOTE')+'</button>'+
+    '<div class="lp-foot">'+(SHOW?'ONE-TIME USE, PRINT AND DIGITAL IN CONTEXT. EXCLUSIVE RIGHTS, LONGER PERIODS, POSTERS AND VIDEO ON REQUEST. FINAL OFFER BY EMAIL.':'EVERY LICENSE IS QUOTED INDIVIDUALLY. SPECIAL REQUESTS — EXCLUSIVE RIGHTS, LONGER PERIODS, POSTERS, VIDEO OR ANYTHING NOT LISTED? JUST ADD A NOTE AND WE WILL PREPARE A TAILORED OFFER RIGHT AWAY.')+'</div></div>';
   var ids=LP.querySelector('.lp-ids');ids.value=items.map(function(x){return x.id;}).join(', ');
   function chosen(){return ids.value.split(/[\s,;]+/).map(function(t){t=t.trim().toLowerCase();if(/^\d{3,5}$/.test(t))t='ljd-'+t;return byId[t];}).filter(function(a,i,arr){return a&&arr.indexOf(a)===i;});}
   function calc(){var im=chosen(),n=im.length;
@@ -233,7 +235,8 @@ function licensePanel(items){
     LP.querySelectorAll('.lp-g button').forEach(function(b){b.classList.toggle('on',st[b.dataset.g]===+b.dataset.i);b.setAttribute('aria-pressed',st[b.dataset.g]===+b.dataset.i?'true':'false');});
     var p=LP.querySelector('.lp-p'),nn=LP.querySelector('.lp-n'),go=LP.querySelector('.lp-go');
     if(st.pl<0||!n){p.textContent=n?'SELECT A PLACEMENT':'ENTER A VALID IMAGE ID';nn.textContent='';go.disabled=true;return null;}
-    var one=L.pl[st.pl][1]*L.use[st.use][1]*L.reach[st.reach][1],tot=one+(n-1)*one*(1-L.disc/100);
+    if(!SHOW){p.textContent=n>1?n+' IMAGES':'1 IMAGE';nn.textContent='WE WILL SEND YOU A TAILORED OFFER';go.disabled=false;return{im:im};}
+    var one=PL[st.pl][1]*L.use[st.use][1]*L.reach[st.reach][1],tot=one+(n-1)*one*(1-L.disc/100);
     p.textContent='EST. '+eur(tot);nn.textContent=(n>1?n+' IMAGES · ':'')+'NET'+(L.vat?' + '+String(L.vat).replace('.',',')+' % VAT':'');go.disabled=false;
     return{im:im,one:one,tot:tot};}
   LP.querySelectorAll('.lp-g button').forEach(function(b){b.addEventListener('click',function(){st[b.dataset.g]=+b.dataset.i;calc();});});
@@ -243,17 +246,17 @@ function licensePanel(items){
     var lab=function(o){return o[0].replace(' · ',' – ');};
     var lines=['Hello Leon,','','I would like to license the following image(s):'];
     r.im.forEach(function(a){lines.push('• '+a.id+' – '+location.origin+'/'+a.p+'/  ('+a.n+')');});
-    lines.push('','Use: '+lab(L.use[st.use]),'Placement: '+lab(L.pl[st.pl]),'Reach: '+lab(L.reach[st.reach]),
-      'Estimated fee: '+eur(r.tot)+' net'+(L.vat?' (+ '+String(L.vat).replace('.',',')+' % VAT)':'')+(r.im.length>1?' for '+r.im.length+' images':''),
-      '','Publication / client:','Planned publication date:','Additional notes:','','Name:','Company / address for invoice:','','Thank you!','',
-      '———','FEE OVERVIEW (net, one-time use, print + digital in context)');
-    L.pl.forEach(function(o){lines.push(lab(o)+': '+eur(o[1]));});
-    lines.push('Factors: '+L.use.concat(L.reach).filter(function(o){return o[1]!==1;}).map(function(o){return o[0].split(' · ')[0]+' × '+String(o[1]).replace('.',',');}).join(' · '),
-      'Each additional image in the same request: −'+L.disc+' %','Exclusive rights, longer periods, posters and video on request.');
-    var url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('Licensing request: '+r.im.map(function(a){return a.id;}).join(', '))+'&body='+encodeURIComponent(lines.join('\n'));
+    var note=LP.querySelector('.lp-note').value.trim();
+    lines.push('','Use: '+lab(L.use[st.use]),'Placement: '+lab(PL[st.pl]),'Reach: '+lab(L.reach[st.reach]));
+    if(SHOW)lines.push('Estimated fee: '+eur(r.tot)+' net'+(L.vat?' (+ '+String(L.vat).replace('.',',')+' % VAT)':'')+(r.im.length>1?' for '+r.im.length+' images':''));
+    lines.push('','Note / special requests:',note||'','','Publication / client:','Planned publication date:','','Name:','Company / address for invoice:','','Thank you!');
+    if(SHOW){lines.push('','———','FEE OVERVIEW (net, one-time use, print + digital in context)');
+      L.pl.forEach(function(o){lines.push(lab(o)+': '+eur(o[1]));});
+      lines.push('Factors: '+L.use.concat(L.reach).filter(function(o){return o[1]!==1;}).map(function(o){return o[0].split(' · ')[0]+' × '+String(o[1]).replace('.',',');}).join(' · '),
+        'Each additional image in the same request: −'+L.disc+' %','Exclusive rights, longer periods, posters and video on request.');}
+    var url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent((SHOW?'Licensing request: ':'Quote request: ')+r.im.map(function(a){return a.id;}).join(', '))+'&body='+encodeURIComponent(lines.join('\n'));
     LP.dataset.mail=url;if(!window.LJD_TEST)location.href=url;};
   calc();LP.classList.add('on');LP.scrollTop=0;
-  setTimeout(function(){var b=LP.querySelector('.lp-g button[data-g="pl"]');if(b&&!mob())b.focus({preventScroll:true});},50);
 }
 function search(){
   var f=el('form');f.id='srch';f.setAttribute('role','search');

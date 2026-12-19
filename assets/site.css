@@ -321,3 +321,10 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 #licp .lp-go:disabled{opacity:.3}
 #licp .lp-foot{font-size:10.5px;line-height:1.45;opacity:.6;margin-top:12px}
 @media (max-width:768px),(hover:none){#licp{padding-top:calc(env(safe-area-inset-top) + 12px)}#licp .lp-box{padding:22px 16px 18px}#licp .lp-g.lp-3{grid-template-columns:1fr}#licp .lp-g.lp-3 button{flex-direction:row;justify-content:space-between}}
+#licp .lp-note{display:block;width:100%;margin-top:6px;background:transparent;border:1px solid rgba(255,255,255,.5);color:var(--fg);font:inherit;font-size:16px;font-style:normal;padding:9px 11px;border-radius:0;outline:0;resize:vertical;min-height:70px;opacity:1}
+#licp .lp-note:focus{border-color:#fff}
+#licp .lp-note::placeholder{color:rgba(255,255,255,.4);font-size:12px;letter-spacing:.03em}
+#licp .lp-opt{font-size:10px;opacity:.6;margin-left:.4em}
+#licp .lp-p{text-transform:uppercase}
+#licp button:focus:not(:focus-visible){outline:0}
+#licp button:focus-visible{outline:1px solid #fff;outline-offset:-1px}
