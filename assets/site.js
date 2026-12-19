@@ -297,6 +297,9 @@ function fitLists(){
 /* Eigener Mauszeiger (nur mit Maus/Trackpad) */
 function cursor(){
   if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  /* Safari vergisst den versteckten Zeiger nach Fensterwechsel/Klick: kurz einen anderen unsichtbaren Zeiger setzen, damit er neu angewendet wird */
+  var nT=0;function nudge(){H.classList.add('cur-nudge');clearTimeout(nT);nT=setTimeout(function(){H.classList.remove('cur-nudge');},60);}
+  addEventListener('focus',nudge);addEventListener('pageshow',nudge);D.addEventListener('visibilitychange',function(){if(!D.hidden)nudge();});D.addEventListener('mouseenter',nudge);addEventListener('mouseup',nudge);
   var c=el('div');c.id='cur';c.appendChild(el('div')).id='cur-dot';c.appendChild(el('div')).id='cur-arr';D.body.appendChild(c);
   var tx=-99,ty=-99,x=-99,y=-99,shown=false,last=0,raf=0,SEL='a,button,[role="button"],.acc-h,.ph,label,select,#fl,#sra figure';
   function step(t){var dt=last?Math.min(t-last,64):16.7;last=t;var k=1-Math.pow(.75,dt/16.7);x+=(tx-x)*k;y+=(ty-y)*k;
