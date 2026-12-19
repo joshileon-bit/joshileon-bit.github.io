@@ -522,6 +522,97 @@ function shop(){
   var figs=[].slice.call(pr.querySelectorAll('.pg img')),list=figs.map(function(im){return{s:im.currentSrc||im.src,l:im.dataset.l};});
   figs.forEach(function(im,i){im.addEventListener('click',function(){list[i].s=im.currentSrc||im.src;lightbox(list,i);});});
 }
+/* ===== Ruhe: nach 1 Minute Reiter zu, nach 2 Minuten Bildschirmschoner (mit Memory-Spiel) ===== */
+var IDLE_CLOSE=60000,IDLE_SAVER=120000;
+function idle(){
+  if(!ALL.length)return;
+  try{if(sessionStorage.getItem('ljd-idle-test')){IDLE_CLOSE=3000;IDLE_SAVER=6000;}}catch(e){}/* nur zum Testen */
+  var t1=0,t2=0,ss=null;
+  function busy(){return D.getElementById('fl')||(D.getElementById('lb')&&D.getElementById('lb').classList.contains('on'))||(D.getElementById('licp')&&D.getElementById('licp').classList.contains('on'));}
+  function closeAll(){
+    if(busy())return;
+    var any=D.querySelectorAll('.acc.open:not(.pi-acc)');
+    any.forEach(function(a){a.classList.remove('open');});
+    if(any.length)try{sessionStorage.removeItem('ljd-acc');}catch(e){}
+    if(H.classList.contains('mnav-open')){var m=D.getElementById('mstar');if(m)m.click();}
+  }
+  function arm(){clearTimeout(t1);clearTimeout(t2);if(ss)return;t1=setTimeout(closeAll,IDLE_CLOSE);t2=setTimeout(saver,IDLE_SAVER);}
+  var lx=-1,ly=-1;
+  function act(e){
+    if(e&&e.type==='mousemove'){if(Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly)<4)return;lx=e.clientX;ly=e.clientY;}
+    if(ss){if(!ss.classList.contains('game'))leave(e);return;}
+    arm();
+  }
+  ['mousemove','mousedown','keydown','wheel','touchstart','scroll'].forEach(function(ev){addEventListener(ev,act,{passive:ev!=='keydown',capture:true});});
+  arm();
+
+  var drift=0,pool=[];
+  function saver(){
+    if(busy()||D.hidden){arm();return;}
+    pool=shuffle(ALL.slice());
+    ss=el('div','','<div class="ss-pics"></div><div class="ss-bar"><span>LEON JOSHUA DREISCHULTE</span><button type="button" class="ss-play">PRESS SPACE TO PLAY MEMORY</button><span class="ss-hint">MOVE TO RETURN</span></div>');
+    ss.id='ss';D.body.appendChild(ss);
+    requestAnimationFrame(function(){ss.classList.add('on');});
+    ss.querySelector('.ss-play').addEventListener('click',function(e){e.stopPropagation();game();});
+    lx=-1;ly=-1;var armed=Date.now();ss.dataset.t=armed;
+    next();drift=setInterval(next,2600);
+  }
+  function next(){
+    if(!ss)return;var box=ss.querySelector('.ss-pics');var x=pool.shift();if(!x){pool=shuffle(ALL.slice());x=pool.shift();}
+    var im=new Image();im.alt='';
+    im.onload=function(){if(!ss||ss.classList.contains('game'))return;
+      var vh=innerHeight,vw=innerWidth,h=vh*(.28+Math.random()*.26),w=h*im.naturalWidth/im.naturalHeight;
+      if(w>vw*.6){w=vw*.6;h=w*im.naturalHeight/im.naturalWidth;}
+      im.style.width=w+'px';im.style.left=(Math.random()*(vw-w))+'px';im.style.top=(30+Math.random()*(vh-h-110))+'px';
+      im.style.setProperty('--dx',(Math.random()*40-20)+'px');im.style.setProperty('--dy',(Math.random()*30-15)+'px');
+      box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
+      var all=box.querySelectorAll('img.on');if(all.length>4){var o=all[0];o.classList.remove('on');o.classList.add('off');setTimeout(function(){o.remove();},1600);}
+    };
+    im.src=x.m||x.l;
+  }
+  function leave(e){
+    if(!ss)return;
+    if(e&&e.type==='keydown'&&(e.key===' '||e.code==='Space')){e.preventDefault&&e.preventDefault();game();return;}
+    if(Date.now()-(+ss.dataset.t)<700)return;   /* das Erscheinen selbst nicht als Bewegung zählen */
+    if(e&&(e.type==='touchstart'||e.type==='mousedown')&&e.target.closest&&e.target.closest('.ss-play'))return;
+    close();
+  }
+  function close(){if(!ss)return;clearInterval(drift);clearInterval(ss._tick);var o=ss;ss=null;o.classList.remove('on');setTimeout(function(){o.remove();},600);D.removeEventListener('keydown',gameKey,true);arm();}
+  function gameKey(e){if(e.key==='Escape'){e.preventDefault();close();}}
+
+  /* Memory mit Bildern aus dem Archiv */
+  function game(){
+    if(!ss)return;clearInterval(drift);ss.classList.add('game');
+    D.addEventListener('keydown',gameKey,true);
+    var n=mob()?6:8,pics=shuffle(ALL.filter(function(x){return x.w&&x.h;}).slice()).slice(0,n),cards=shuffle(pics.concat(pics)),moves=0,found=0,open=[],lock=false,start=Date.now(),tick=0;
+    ss.innerHTML='<div class="mg-top"><span>MEMORY</span><span class="mg-st">MOVES 0 · 0:00</span><button type="button" class="mg-x">CLOSE ×</button></div><div class="mg-grid"></div>';
+    var g=ss.querySelector('.mg-grid'),st=ss.querySelector('.mg-st');
+    g.classList.add(mob()?'c3':'c4');
+    function fmt(){var s=Math.floor((Date.now()-start)/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+    clearInterval(ss._tick);tick=ss._tick=setInterval(function(){if(found<n)st.textContent='MOVES '+moves+' · '+fmt();},1000);
+    ss.querySelector('.mg-x').addEventListener('click',function(){clearInterval(tick);close();});
+    cards.forEach(function(x){
+      var c=el('button','mg-c','<span class="mg-f mg-b">*</span><span class="mg-f mg-i"><img alt="" src="'+esc(x.s||x.m)+'"></span>');c.type='button';c._x=x;
+      c.addEventListener('click',function(){
+        if(lock||c.classList.contains('up'))return;
+        c.classList.add('up');open.push(c);
+        if(open.length===2){moves++;st.textContent='MOVES '+moves+' · '+fmt();lock=true;
+          var a=open[0],b=open[1];
+          if(a._x===b._x){setTimeout(function(){a.classList.add('ok');b.classList.add('ok');open=[];lock=false;found++;if(found===n)win();},350);}
+          else setTimeout(function(){a.classList.remove('up');b.classList.remove('up');open=[];lock=false;},950);
+        }
+      });
+      g.appendChild(c);
+    });
+    function win(){clearInterval(tick);var t=fmt();
+      var w=el('div','mg-win','<p>SOLVED<br><em>'+moves+' moves, '+t+'</em></p><div><button type="button" class="mg-again">PLAY AGAIN</button><button type="button" class="mg-back">BACK TO SITE</button></div>');
+      ss.appendChild(w);requestAnimationFrame(function(){w.classList.add('on');});
+      w.querySelector('.mg-again').addEventListener('click',function(){game();});
+      w.querySelector('.mg-back').addEventListener('click',close);
+    }
+  }
+}
+
 function page(){
   accordions();
   mobileNav();
@@ -534,6 +625,7 @@ function page(){
   lighttable();
   project();
   shop();
+  idle();
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',run);else run();
 })();
