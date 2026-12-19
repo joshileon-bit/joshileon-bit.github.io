@@ -193,7 +193,8 @@ html.has-cur,html.has-cur *{cursor:none!important}
 #cur.big #cur-arr{opacity:1;transform:none}
 #cur.big.down #cur-arr{transform:scale(.8)}
 /* Name glitzert beim Scrollen */
-#name .gl{display:inline-block;background-image:linear-gradient(105deg,var(--fg) 0%,var(--fg) 36%,#8f949e 43%,#fff 47%,#fffbe8 50%,#fff 53%,#8f949e 57%,var(--fg) 64%,var(--fg) 100%);background-repeat:repeat-x;background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 calc(var(--gl,0)*9px) rgba(255,250,235,calc(var(--gl,0)*.75)))}
+#name .gl{position:relative;display:inline-block;color:var(--fg)}
+#name .gl-s{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;background-image:linear-gradient(105deg,var(--fg) 0%,var(--fg) 36%,#8f949e 43%,#fff 47%,#fffbe8 50%,#fff 53%,#8f949e 57%,var(--fg) 64%,var(--fg) 100%);background-repeat:repeat-x;background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 calc(var(--gl,0)*9px) rgba(255,250,235,calc(var(--gl,0)*.75)))}
 
 /* ===== Handy: Stern-Menü und Zufallsbild ===== */
 #mstar{display:none}

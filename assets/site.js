@@ -306,9 +306,9 @@ function cursor(){
 /* Name glitzert: ein Lichtstreif gleitet beim Scrollen weich über die Schrift */
 function glitter(){
   var a=D.getElementById('name');if(!a)return;
-  var g=el('span','gl');g.textContent=a.textContent;a.textContent='';a.appendChild(g);
+  /* Name bleibt immer als normale Schrift stehen; das Glitzern liegt nur als Schicht darüber (Safari verschluckt sonst manchmal die ganze Schrift) */var txt=a.textContent,g=el('span','gl'),gs=el('span','gl-s');g.textContent=txt;gs.textContent=txt;gs.setAttribute('aria-hidden','true');g.appendChild(gs);a.textContent='';a.appendChild(g);
   var ph=.83,v=0,dir=1,raf=0,last=0,ly=scrollY,lty=null;
-  function set(){var w=g.offsetWidth*3;g.style.backgroundPosition=(-(ph%1)*w)+'px 0';g.style.setProperty('--gl',Math.min(1,Math.abs(v)*14).toFixed(3));}
+  function set(){var w=g.offsetWidth*3;gs.style.backgroundPosition=(-(ph%1)*w)+'px 0';gs.style.setProperty('--gl',Math.min(1,Math.abs(v)*14).toFixed(3));}
   function step(t){var dt=last?Math.min(t-last,64)/16.7:1;last=t;
     ph+=v*dt;v*=Math.pow(.94,dt);
     // in Ruhe gleitet der Streif sanft aus der Schrift hinaus (Phase .83 = unsichtbar)
