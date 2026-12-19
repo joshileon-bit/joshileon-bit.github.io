@@ -164,14 +164,14 @@ function lightbox(list,idx){
 /* Projektseite */
 function project(){
   var strip=D.getElementById('strip');if(!strip)return;
-  /* Hinweis unten links: Pfeiltasten. Verschwindet, sobald man sie einmal benutzt hat (merkt sich der Browser) */
-  var kh=null,khT=0,used=false;try{used=localStorage.getItem('ljd-keys')==='1';}catch(e){}
-  if(!mob()&&!used&&strip.querySelectorAll('.ph').length>1){
+  /* Hinweis unten links: Pfeiltasten, weiß, bleibt immer stehen; gedrückte Taste leuchtet kurz auf */
+  var kh=null;
+  if(!mob()&&strip.querySelectorAll('.ph').length>1){
     kh=D.createElement('div');kh.id='kh';kh.setAttribute('aria-hidden','true');
     kh.innerHTML='<span class="k kl">&larr;</span><span class="k kr">&rarr;</span><span class="kt">'+'USE ARROW KEYS'.split('').map(function(c,i){return'<b style="--i:'+i+'">'+(c===' '?'&nbsp;':c)+'</b>';}).join('')+'</span>';
     D.body.appendChild(kh);setTimeout(function(){kh.classList.add('on');},1400);}
   function keyHint(k){if(!kh)return;var c=kh.querySelector(k==='ArrowLeft'?'.kl':'.kr');if(c){c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');}
-    try{localStorage.setItem('ljd-keys','1');}catch(e){}clearTimeout(khT);khT=setTimeout(function(){kh.classList.add('out');setTimeout(function(){kh.remove();kh=null;},900);},1600);}
+  }
   var figs=[].slice.call(strip.querySelectorAll('.ph img'));
   var byL={};ALL.forEach(function(a){byL[a.l]=a;});
   var list=figs.map(function(im){var a=byL[im.dataset.l]||{};return{s:im.currentSrc||im.src,l:im.dataset.l,id:a.id,n:a.n,p:a.p,w:a.w,h:a.h};});
