@@ -418,3 +418,6 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 }
 /* Shop: Kopfzeile mit Hintergrund, damit Name/Suche über den hellen Mockups lesbar bleiben */
 body.shop #top,body.product #top{background:var(--bg)}
+/* ausverkauft: Vorschau ausgegraut */
+.sc.sold .sc-pic img{opacity:.55;filter:grayscale(.6)}
+.sc.sold:hover .sc-pic img{opacity:.75}
