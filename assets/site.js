@@ -111,16 +111,27 @@ function hover(){
     var ks=D.querySelectorAll('#home a[data-p]'),q=[],busy=0;ks.forEach(function(a){var p=a.dataset.p,pr=S.p[p];if(pr&&pr.i.length&&!first[p]){first[p]=pr.i[Math.random()*pr.i.length|0];q.push(first[p][5]||first[p][0]);}});
     function nx(){while(busy<2&&q.length){busy++;var im=new Image();im.onload=im.onerror=function(){busy--;nx();};im.src=q.shift();}}nx();
   },1500);});
+  /* Laden: nie mehr als ein Bild gleichzeitig; abgebrochene Hover brechen ihren Download ab,
+     damit sich bei langsamer Verbindung keine Downloads stauen und irgendwann gar nichts mehr kommt */
+  var pend=null,BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  function abort(){if(pend){pend.onload=pend.onerror=null;pend.src=BLANK;pend=null;}}
   function show(p){
     var pr=S.p[p];if(!pr||!pr.i.length)return;
-    var list=shuffle(pr.i.slice()),k=0;if(first[p]){list.splice(list.indexOf(first[p]),1);list.unshift(first[p]);}/* beim nächsten Hover ein anderes Zufallsbild, schon vorgeladen */if(pr.i.length>1){var nx;do{nx=pr.i[Math.random()*pr.i.length|0];}while(nx===list[0]);first[p]=nx;(new Image()).src=nx[5]||nx[0];}
+    var list=shuffle(pr.i.slice()),k=0,shown=0;if(first[p]){list.splice(list.indexOf(first[p]),1);list.unshift(first[p]);}
     function step(){
-      var x=list[k++%list.length],im=new Image();im.src=x[5]||x[0];
-      im.onload=function(){if(act!==p||!timer)return;hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});hv.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});};
+      if(act!==p)return;abort();
+      var x=list[k++%list.length],im=new Image();pend=im;
+      im.onload=function(){if(pend!==im||act!==p)return;pend=null;
+        hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});hv.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});
+        /* erst wenn das erste Bild steht: fürs nächste Hover ein anderes Zufallsbild vormerken */
+        if(!shown++&&pr.i.length>1){var nx;do{nx=pr.i[Math.random()*pr.i.length|0];}while(nx===list[0]);first[p]=nx;var pre=new Image();pre.fetchPriority='low';pre.src=nx[5]||nx[0];}
+        timer=setTimeout(step,HOVER_SPEED);};
+      im.onerror=function(){if(pend!==im||act!==p)return;pend=null;timer=setTimeout(step,300);};
+      im.src=x[5]||x[0];
     }
-    step();timer=setInterval(step,HOVER_SPEED);
+    step();
   }
-  function hide(){act=null;clearInterval(timer);timer=null;clearTimeout(dimT);hv.classList.remove('dim');hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});}
+  function hide(){act=null;abort();clearTimeout(timer);timer=null;clearTimeout(dimT);hv.classList.remove('dim');hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});}
   // ein einziger Wächter für die ganze Startseite: zeigt immer genau das Projekt unter der Maus
   var home=D.getElementById('home');if(!home)return;
   home.addEventListener('mouseover',function(e){
