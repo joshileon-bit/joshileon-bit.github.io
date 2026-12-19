@@ -113,7 +113,7 @@ function hover(){
   },1500);});
   function show(p){
     var pr=S.p[p];if(!pr||!pr.i.length)return;
-    var list=shuffle(pr.i.slice()),k=0;if(first[p]){list.splice(list.indexOf(first[p]),1);list.unshift(first[p]);}
+    var list=shuffle(pr.i.slice()),k=0;if(first[p]){list.splice(list.indexOf(first[p]),1);list.unshift(first[p]);}/* beim nächsten Hover ein anderes Zufallsbild, schon vorgeladen */if(pr.i.length>1){var nx;do{nx=pr.i[Math.random()*pr.i.length|0];}while(nx===list[0]);first[p]=nx;(new Image()).src=nx[5]||nx[0];}
     function step(){
       var x=list[k++%list.length],im=new Image();im.src=x[5]||x[0];
       im.onload=function(){if(act!==p||!timer)return;hv.querySelectorAll('img').forEach(function(o){o.classList.remove('on');setTimeout(function(){o.remove();},400);});hv.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});};
