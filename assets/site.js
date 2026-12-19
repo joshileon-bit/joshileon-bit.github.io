@@ -306,9 +306,6 @@ function search(){
   f.innerHTML='<input type="search" placeholder="'+SEARCH_PH+'" aria-label="search" autocomplete="off"><button type="button" class="sr-all"></button><button type="button" class="sr-del">DELETE</button>';
   D.getElementById('top').appendChild(f);
   printShop(f);
-  var rg=el('button','pshop pgame','RANDOM GAME');rg.type='button';
-  var ps=f.querySelector('.pshop');f.insertBefore(rg,ps?ps.nextSibling:f.firstChild);
-  rg.addEventListener('click',function(e){e.preventDefault();if(H.classList.contains('mnav-open')){var m=D.getElementById('mstar');if(m)m.click();}if(window.LJD_GAME)window.LJD_GAME();});
   var inp=f.querySelector('input'),all=f.querySelector('.sr-all'),del=f.querySelector('.sr-del'),msg=el('div');msg.id='srm';D.body.appendChild(msg);
   var last=[],z=60,cards=[];
   function clear(){cards.forEach(function(c){c.classList.add('bye');setTimeout(function(){c.remove();},400);});cards=[];msg.textContent='';all.classList.remove('on');f.classList.remove('has');}
@@ -530,7 +527,7 @@ var IDLE_CLOSE=30000,IDLE_SAVER=45000;
 function idle(){
   if(!ALL.length)return;
   try{if(sessionStorage.getItem('ljd-idle-test')){IDLE_CLOSE=3000;IDLE_SAVER=6000;}}catch(e){}/* nur zum Testen */
-  var t1=0,t2=0,ss=null,cur=null,stop=null,drift=0,pool=[],lastGame=-1;
+  var t1=0,t2=0,ss=null,cur=null,stop=null,drift=0,pool=[];
   var IMGS=ALL.filter(function(x){return x.w&&x.h&&!(S.p[x.p]&&S.p[x.p].x);});
   function busy(){return D.getElementById('fl')||(D.getElementById('lb')&&D.getElementById('lb').classList.contains('on'))||(D.getElementById('licp')&&D.getElementById('licp').classList.contains('on'));}
   function closeAll(){
@@ -597,26 +594,23 @@ function idle(){
   }
 
   /* ---------- Spiele ---------- */
-  var GAMES=[['MEMORY',memory,'FIND THE PAIRS'],['PUZZLE',puzzle,'SLIDE THE TILES BACK INTO PLACE'],['DARKROOM',darkroom,'STOP WHEN THE PRINT LOOKS RIGHT'],['CATCH',catcher,'CATCH THE FRAMES WITH THE VIEWFINDER'],['QUIZ',quiz,'WHICH PROJECT IS IT FROM?']];
+  var GAMES=[['MEMORY',memory,'FIND THE PAIRS']];
   function play(i){
     shell();clean();ss.classList.remove('saver');ss.classList.add('game');ss.dataset.t=Date.now();
-    if(i==null){do{i=Math.random()*GAMES.length|0;}while(GAMES.length>1&&i===lastGame);}
-    lastGame=i;var G=GAMES[i];
+    i=0;var G=GAMES[0];
     ss.querySelector('.mg-name').textContent=G[0];ss.querySelector('.ss-mid').textContent=G[2];
     var old=ss.querySelector('.mg-win');if(old)old.remove();
     var st=ss.querySelector('.mg-st');st.textContent='';
     var stage=ss.querySelector('.mg-stage');stage.innerHTML='';stage.className='mg-stage g-'+G[0].toLowerCase();
     var api={status:function(t){st.textContent=t;},cur:setCur,end:function(head,sub){
-      var w=el('div','mg-win','<p>'+esc(head)+(sub?'<br><em>'+esc(sub)+'</em>':'')+'</p><div><button type="button" class="mg-again">PLAY AGAIN</button><button type="button" class="mg-other">ANOTHER GAME</button><button type="button" class="mg-back">BACK TO SITE</button></div>');
+      var w=el('div','mg-win','<p>'+esc(head)+(sub?'<br><em>'+esc(sub)+'</em>':'')+'</p><div><button type="button" class="mg-again">PLAY AGAIN</button><button type="button" class="mg-back">BACK TO SITE</button></div>');
       stage.appendChild(w);requestAnimationFrame(function(){w.classList.add('on');});
       w.querySelector('.mg-again').addEventListener('click',function(){play(i);});
-      w.querySelector('.mg-other').addEventListener('click',function(){play();});
       w.querySelector('.mg-back').addEventListener('click',close);}};
     stop=G[1](stage,api)||null;
   }
-  window.LJD_GAME=function(i){play(typeof i==="number"?i:null);};
+  window.LJD_GAME=function(){play(0);};
   function pick(n){return shuffle(IMGS.slice()).slice(0,n);}
-  function fit(box,ar){var bw=box.clientWidth,bh=box.clientHeight,w=bw,h=w/ar;if(h>bh){h=bh;w=h*ar;}return[w,h];}
 
   /* 1 MEMORY – Bilder im Originalformat */
   function memory(stage,api){
@@ -638,106 +632,6 @@ function idle(){
     return function(){clearInterval(tick);};
   }
 
-  /* 2 PUZZLE – Schiebepuzzle 3×3, das Brett hat das Format des Bildes */
-  function puzzle(stage,api){
-    var x=pick(1)[0],N=3,ar=x.w/x.h,moves=0,done=false;api.cur(x);
-    var wrap=el('div','pz-wrap');stage.appendChild(wrap);
-    var sz=fit(stage,ar),W=sz[0]*.92,Hh=sz[1]*.92;
-    var b=el('div','pz');b.style.width=W+'px';b.style.height=Hh+'px';wrap.appendChild(b);
-    var pos=[];for(var i=0;i<N*N;i++)pos.push(i);/* pos[tile]=Feld */
-    var empty=N*N-1,tiles=[];
-    for(var t=0;t<N*N-1;t++){var d=el('button','pz-t');d.type='button';
-      d.style.width=(W/N)+'px';d.style.height=(Hh/N)+'px';d.style.backgroundImage='url("'+(x.m||x.l)+'")';d.style.backgroundSize=W+'px '+Hh+'px';
-      d.style.backgroundPosition=(-(t%N)*W/N)+'px '+(-Math.floor(t/N)*Hh/N)+'px';d._t=t;b.appendChild(d);tiles.push(d);
-      d.addEventListener('click',function(){move(this._t,true);});}
-    function place(){tiles.forEach(function(d){var p=pos[d._t];d.style.transform='translate('+((p%N)*W/N)+'px,'+(Math.floor(p/N)*Hh/N)+'px)';});}
-    function adj(a,c){return(Math.abs(a%N-c%N)+Math.abs(Math.floor(a/N)-Math.floor(c/N)))===1;}
-    function move(t,user){if(done)return;var p=pos[t];if(!adj(p,empty))return;pos[t]=empty;empty=p;
-      if(user){moves++;api.status('MOVES '+moves);place();
-        if(pos.every(function(v,k){return v===k;})){done=true;setTimeout(function(){b.classList.add('done');},300);setTimeout(function(){api.end('SOLVED',moves+' moves');},1300);}}}
-    var last=-1;for(var k=0;k<90;k++){var opts=[];for(var q=0;q<N*N-1;q++)if(adj(pos[q],empty)&&q!==last)opts.push(q);var c=opts[Math.random()*opts.length|0];move(c,false);last=c;}
-    var lastT=el('span','pz-t pz-last');lastT.style.cssText='width:'+(W/N)+'px;height:'+(Hh/N)+'px;background-image:url("'+(x.m||x.l)+'");background-size:'+W+'px '+Hh+'px;background-position:'+(-(N-1)*W/N)+'px '+(-(N-1)*Hh/N)+'px;transform:translate('+((N-1)*W/N)+'px,'+((N-1)*Hh/N)+'px)';b.appendChild(lastT);
-    place();api.status('MOVES 0');
-  }
-
-  /* 3 DARKROOM – das Bild entwickelt sich unter Rotlicht; im richtigen Moment stoppen */
-  function darkroom(stage,api){
-    var round=0,total=0,raf=0,list=pick(3),wrap=el('div','dr-wrap');stage.appendChild(wrap);
-    function go(){
-      var x=list[round];api.cur(x);api.status('PRINT '+(round+1)+' / 3 · SCORE '+total);
-      wrap.innerHTML='<div class="dr-pic"><img alt="" src="'+esc(x.m||x.l)+'"><span class="dr-red"></span></div><button type="button" class="dr-stop">STOP</button><p class="dr-msg"></p>';
-      var pic=wrap.querySelector('.dr-pic'),img=pic.querySelector('img'),btn=wrap.querySelector('.dr-stop'),msg=wrap.querySelector('.dr-msg');
-      var sz=fit({clientWidth:stage.clientWidth,clientHeight:stage.clientHeight-90},x.w/x.h);pic.style.width=sz[0]*.9+'px';pic.style.height=sz[1]*.9+'px';
-      var dur=5200+Math.random()*2600,ideal=.5+Math.random()*.2,t0=0,b=3,stopped=false;
-      function bright(t){return t<ideal?3-2*(t/ideal):1-.85*((t-ideal)/(1-ideal));}
-      function frame(now){if(!t0)t0=now;var t=Math.min(1,(now-t0)/dur);b=bright(t);img.style.filter='brightness('+b.toFixed(3)+') contrast('+(.6+.4*Math.min(1,t/ideal)).toFixed(3)+')';
-        if(t>=1){end();return;}raf=requestAnimationFrame(frame);}
-      function end(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);pic.classList.add('lit');
-        var diff=Math.abs(b-1),pts=Math.max(0,Math.round(100-diff*140));total+=pts;
-        msg.textContent=(pts>=90?'PERFECT PRINT':pts>=65?'GOOD PRINT':b>1?'TOO LIGHT':'TOO DARK')+' · '+pts+' POINTS';btn.textContent=round<2?'NEXT PRINT':'RESULT';
-        api.status('PRINT '+(round+1)+' / 3 · SCORE '+total);
-        btn.onclick=function(){round++;if(round<3)go();else api.end('YOUR SCORE: '+total,'out of 300');};}
-      btn.onclick=end;pic.addEventListener('click',function(){if(!stopped)end();});
-      img.onload=function(){raf=requestAnimationFrame(frame);};if(img.complete)raf=requestAnimationFrame(frame);
-    }
-    go();
-    function key(e){if(e.key===' '){e.preventDefault();var b=wrap.querySelector('.dr-stop');if(b)b.click();}}
-    D.addEventListener('keydown',key,true);
-    return function(){cancelAnimationFrame(raf);D.removeEventListener('keydown',key,true);};
-  }
-
-  /* 4 CATCH – Bilder fallen, mit dem Sucher auffangen */
-  function catcher(stage,api){
-    var box=el('div','ct');stage.appendChild(box);
-    var vf=el('div','ct-vf','<i></i><i></i><i></i><i></i>');box.appendChild(vf);
-    var W=box.clientWidth,Hh=box.clientHeight,vw=Math.max(110,Math.min(190,W*.17)),vx=W/2,keys=0,score=0,lives=3,items=[],raf=0,last=0,spawnT=0,speed=Hh/4.2,over=false,q=shuffle(IMGS.slice());
-    vf.style.width=vw+'px';vf.style.height=vw*.72+'px';
-    function stat(){api.status('CAUGHT '+score+' · '+'●●●'.slice(0,lives)+'○○○'.slice(0,3-lives));}stat();
-    function mv(cx){var r=box.getBoundingClientRect();vx=Math.max(vw/2,Math.min(W-vw/2,cx-r.left));}
-    function pm(e){mv(e.touches?e.touches[0].clientX:e.clientX);}
-    box.addEventListener('mousemove',pm);box.addEventListener('touchmove',function(e){e.preventDefault();pm(e);},{passive:false});box.addEventListener('touchstart',pm,{passive:true});
-    function kd(e){if(e.key==='ArrowLeft')keys=-1;if(e.key==='ArrowRight')keys=1;}function ku(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight')keys=0;}
-    D.addEventListener('keydown',kd,true);D.addEventListener('keyup',ku,true);
-    function spawn(){var x=q.shift()||IMGS[Math.random()*IMGS.length|0];var w=Math.max(60,Math.min(110,W*.09)),h=w*x.h/x.w;
-      var im=new Image();im.alt='';im.className='ct-i';im.src=x.s||x.m;im.style.width=w+'px';box.appendChild(im);
-      items.push({el:im,x:w/2+Math.random()*(W-w),y:-h,w:w,h:h,d:x});}
-    function frame(now){if(over)return;if(!last)last=now;var dt=Math.min(.05,(now-last)/1000);last=now;
-      vx=Math.max(vw/2,Math.min(W-vw/2,vx+keys*W*.9*dt));var vy=Hh-vw*.72-14;vf.style.transform='translate('+(vx-vw/2)+'px,'+vy+'px)';
-      spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.55,1.5-score*.04);}
-      speed+=dt*6;
-      for(var i=items.length-1;i>=0;i--){var it=items[i];it.y+=speed*dt;it.el.style.transform='translate('+(it.x-it.w/2)+'px,'+it.y+'px)';
-        var cy=it.y+it.h/2;
-        if(cy>=vy&&cy<=vy+vw*.72&&Math.abs(it.x-vx)<vw/2){score++;api.cur(it.d);vf.classList.remove('hit');void vf.offsetWidth;vf.classList.add('hit');it.el.remove();items.splice(i,1);stat();continue;}
-        if(it.y>Hh){it.el.remove();items.splice(i,1);lives--;stat();box.classList.remove('miss');void box.offsetWidth;box.classList.add('miss');
-          if(lives<=0){over=true;api.end('YOU CAUGHT '+score+(score===1?' FRAME':' FRAMES'),score>=20?'sharp eye':'');return;}}}
-      raf=requestAnimationFrame(frame);}
-    raf=requestAnimationFrame(frame);
-    return function(){over=true;cancelAnimationFrame(raf);D.removeEventListener('keydown',kd,true);D.removeEventListener('keyup',ku,true);};
-  }
-
-  /* 5 QUIZ – aus welchem Projekt ist das Bild? */
-  function quiz(stage,api){
-    var keys=Object.keys(S.p).filter(function(k){return S.p[k].i.length&&!S.p[k].x;});
-    var round=0,score=0,R=5,wrap=el('div','qz');stage.appendChild(wrap);
-    function title(k){var p=S.p[k];return(p.t||k)+(p.y?', '+p.y:'');}
-    function go(){
-      var k=keys[Math.random()*keys.length|0],pr=S.p[k],xi=pr.i[Math.random()*pr.i.length|0];
-      var x=IMGS.filter(function(a){return a.l===xi[0];})[0]||IMGS[0];api.cur(x);
-      var opts=shuffle(keys.filter(function(o){return o!==k;})).slice(0,2).concat([k]);opts=shuffle(opts);
-      api.status('QUESTION '+(round+1)+' / '+R+' · SCORE '+score);
-      wrap.innerHTML='<div class="qz-pic"><img alt="" src="'+esc(x.m||x.l)+'"></div><div class="qz-o"></div>';
-      var pic=wrap.querySelector('.qz-pic'),sz=fit({clientWidth:stage.clientWidth,clientHeight:stage.clientHeight-(mob()?190:110)},x.w/x.h);pic.style.width=sz[0]+'px';pic.style.height=sz[1]+'px';
-      var o=wrap.querySelector('.qz-o'),lock=false;
-      opts.forEach(function(ok){var b=el('button','',esc(title(ok).toUpperCase()));b.type='button';o.appendChild(b);
-        b.addEventListener('click',function(){if(lock)return;lock=true;
-          [].forEach.call(o.children,function(c,j){if(opts[j]===k)c.classList.add('right');});
-          if(ok===k)score++;else b.classList.add('wrong');
-          api.status('QUESTION '+(round+1)+' / '+R+' · SCORE '+score);
-          setTimeout(function(){round++;if(round<R)go();else api.end(score+' / '+R+' RIGHT',score===R?'you know the archive':'');},1300);});});
-    }
-    if(keys.length<3){api.end('NOT ENOUGH PROJECTS');return;}
-    go();
-  }
 }
 
 function page(){
