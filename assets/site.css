@@ -155,7 +155,7 @@ body.project{overflow:hidden}
   .acc-b a.t:hover .k,.acc-b a.t:hover .r{transform:none}
   #hv{display:none}
   #srch{position:absolute;left:var(--pad);right:var(--pad);top:56px}
-  #srch input{flex:1;width:auto}
+  #srch input{flex:1;width:auto;font-size:16px}/* ≥16px: iPhone zoomt sonst beim Antippen */
   #srm{position:absolute;left:var(--pad);top:100px}
   #tick{font-size:15px;height:calc(36px + env(safe-area-inset-bottom));line-height:36px}
   #tick div{line-height:36px}

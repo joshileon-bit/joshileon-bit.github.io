@@ -234,7 +234,7 @@ function licensePanel(items){
   var byId={};ALL.forEach(function(a){byId[a.id.toLowerCase()]=a;});
   if(!LP){LP=el('div');LP.id='licp';LP.setAttribute('role','dialog');LP.setAttribute('aria-modal','true');LP.setAttribute('aria-label','Licensing request');D.body.appendChild(LP);
     LP.addEventListener('click',function(e){if(e.target===LP)closeLP();});
-    D.addEventListener('keydown',function(e){if(e.key==='Escape'&&LP.classList.contains('on')){e.stopPropagation();e.preventDefault();closeLP();}},true);}
+    D.addEventListener('keydown',function(e){if(e.key==='Escape'&&LP.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();closeLP();}/* stopImmediate: sonst schließt derselbe Esc danach auch die Lightbox */},true);}
   function closeLP(){LP.classList.remove('on');}
   var SHOW=!!L.show,PL=SHOW?L.pl:L.pl.concat([['Other · special request',0]]);
   var st={use:0,pl:-1,reach:1};
