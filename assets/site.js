@@ -527,7 +527,7 @@ var IDLE_CLOSE=30000,IDLE_SAVER=45000;
 function idle(){
   if(!ALL.length)return;
   try{if(sessionStorage.getItem('ljd-idle-test')){IDLE_CLOSE=3000;IDLE_SAVER=6000;}}catch(e){}/* nur zum Testen */
-  var t1=0,t2=0,ss=null,cur=null,stop=null,drift=0,pool=[];
+  var t1=0,t2=0,ss=null,cur=null,stop=null;
   var IMGS=ALL.filter(function(x){return x.w&&x.h&&!(S.p[x.p]&&S.p[x.p].x);});
   function busy(){return D.getElementById('fl')||(D.getElementById('lb')&&D.getElementById('lb').classList.contains('on'))||(D.getElementById('licp')&&D.getElementById('licp').classList.contains('on'));}
   function closeAll(){
@@ -541,7 +541,7 @@ function idle(){
   var lx=-1,ly=-1;
   function act(e){
     if(e&&e.type==='mousemove'){if(Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly)<4)return;lx=e.clientX;ly=e.clientY;}
-    if(ss){if(!ss.classList.contains('game'))leave(e);return;}
+    if(ss)return;
     arm();
   }
   ['mousemove','mousedown','keydown','wheel','touchstart','scroll'].forEach(function(ev){addEventListener(ev,act,{passive:ev!=='keydown',capture:true});});
@@ -560,43 +560,17 @@ function idle(){
     return ss;
   }
   function setCur(x){cur=x;if(ss){var b=ss.querySelector('.ss-lic');b.innerHTML='LICENSE THIS IMAGE'+(x&&x.id?' <b>'+esc(x.id)+'</b>':'');}}
-  function clean(){clearInterval(drift);if(stop){try{stop();}catch(e){}stop=null;}}
+  function clean(){if(stop){try{stop();}catch(e){}stop=null;}}
   function close(){if(!ss)return;clean();var o=ss;ss=null;o.classList.remove('on');setTimeout(function(){o.remove();},600);D.removeEventListener('keydown',gameKey,true);lx=-1;ly=-1;arm();}
   function gameKey(e){if(e.key==='Escape'){e.preventDefault();close();}}
 
-  function saver(){
-    if(busy()||D.hidden){arm();return;}
-    shell();ss.classList.remove('game');ss.classList.add('saver');
-    ss.querySelector('.mg-stage').innerHTML='<div class="ss-pics"></div>';
-    var mid=ss.querySelector('.ss-mid');mid.innerHTML='<button type="button" class="ss-play">PRESS SPACE TO PLAY</button>';
-    mid.querySelector('.ss-play').addEventListener('click',function(e){e.stopPropagation();play();});
-    pool=shuffle(IMGS.slice());next();drift=setInterval(next,2600);
-  }
-  function next(){
-    if(!ss||!ss.classList.contains('saver'))return;var box=ss.querySelector('.ss-pics');var x=pool.shift();if(!x){pool=shuffle(IMGS.slice());x=pool.shift();}
-    var im=new Image();im.alt='';
-    im.onload=function(){if(!ss||!ss.classList.contains('saver'))return;
-      var vh=innerHeight,vw=innerWidth,h=vh*(.28+Math.random()*.26),w=h*im.naturalWidth/im.naturalHeight;
-      if(w>vw*.6){w=vw*.6;h=w*im.naturalHeight/im.naturalWidth;}
-      im.style.width=w+'px';im.style.left=(Math.random()*(vw-w))+'px';im.style.top=(30+Math.random()*Math.max(0,vh-h-120))+'px';
-      im.style.setProperty('--dx',(Math.random()*40-20)+'px');im.style.setProperty('--dy',(Math.random()*30-15)+'px');
-      box.appendChild(im);requestAnimationFrame(function(){im.classList.add('on');});setCur(x);
-      var all=box.querySelectorAll('img.on');if(all.length>4){var o=all[0];o.classList.remove('on');o.classList.add('off');setTimeout(function(){o.remove();},1600);}
-    };
-    im.src=x.m||x.l;
-  }
-  function leave(e){
-    if(!ss)return;
-    if(e&&e.type==='keydown'&&(e.key===' '||e.code==='Space')){e.preventDefault();play();return;}
-    if(Date.now()-(+ss.dataset.t)<700)return;
-    if(e&&(e.type==='touchstart'||e.type==='mousedown')&&e.target.closest&&e.target.closest('.ss-play,.ss-lic'))return;
-    close();
-  }
+  /* nach der Ruhezeit startet direkt ein Memory (kein Bildschirmschoner mehr) */
+  function saver(){if(busy()||D.hidden){arm();return;}play(0);}
 
   /* ---------- Spiele ---------- */
   var GAMES=[['MEMORY',memory,'FIND THE PAIRS']];
   function play(i){
-    shell();clean();ss.classList.remove('saver');ss.classList.add('game');ss.dataset.t=Date.now();
+    shell();clean();ss.classList.add('game');ss.dataset.t=Date.now();
     i=0;var G=GAMES[0];
     ss.querySelector('.mg-name').textContent=G[0];ss.querySelector('.ss-mid').textContent=G[2];
     var old=ss.querySelector('.mg-win');if(old)old.remove();
