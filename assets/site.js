@@ -74,20 +74,36 @@ function loader(onOpen){
   if(!gate&&(!ALL.length||!D.body.classList.contains('home')||window.LJD_SL===false))return;
   var fl=el('div');fl.id='fl';if(gate)fl.className='gate';var st=el('div','fl-st');fl.appendChild(st);
   var nm=el('div','fl-n');nm.textContent=gate?'SOON ONLINE':'LEON JOSHUA DREISCHULTE';st.appendChild(nm);D.body.appendChild(fl);
-  // alle Bilder der Seite in zufälliger Reihenfolge; geladen werden immer nur die nächsten FL_AHEAD voraus
-  var pool=shuffle(ALL.slice()),q={},i=0,cur=null,done=false,FL_AHEAD=16;
-  function get(n){n=n%pool.length;if(!q[n]){var im=new Image();im.decoding='async';im.alt='';im.src=pool[n].s;q[n]=im;}return q[n];}
-  var hi=0;get(0);
-  function feed(){var busy=0;for(var m in q)if(!q[m].complete)busy++;while(busy<3&&hi<i+FL_AHEAD){get(++hi);busy++;}}
-  function close(){if(done)return;done=true;clearInterval(t);fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
-  var t=setInterval(function(){
-    // nächstes fertig geladenes Bild zeigen (nicht geladene kurz überspringen, sie kommen in der nächsten Runde)
-    for(var k=0;k<FL_AHEAD;k++){var n=(i+k)%pool.length,im=get(n);if(im.complete&&im.naturalWidth){
-      st.insertBefore(im,nm);im.classList.add('on');if(cur&&cur!==im){cur.classList.remove('on');cur.remove();}cur=im;
-      for(var j=i;j<=i+k;j++){var m=j%pool.length;if(q[m]&&q[m]!==im)delete q[m];}delete q[n];
-      i=(n+1)%pool.length;break;}}
-    feed();
-  },FL_MS);
+  /* Eigene Mini-Bilder (/img/_fl, ca. 20 KB). Die ersten fordert schon der <head> an (window.LJD_FL).
+     Gezeigt wird nur, was fertig geladen UND entpackt ist: Der Takt wartet nie auf das Netz, neue Bilder reihen sich ein.
+     Nach FL_MAX Bildern wird nichts mehr geladen, der Lauf wiederholt sich. */
+  var small=mob(),FL_MAX=small?40:80,FL_START=5,FL_PAR=6;
+  var pre=window.LJD_FL||[],seen={},ring=[],idx=0,busy=0,done=false,raf=0,lastT=0,t0=performance.now(),cv=el('canvas'),cx=cv.getContext('2d');
+  pre.forEach(function(im){seen[im._id]=1;});
+  var todo=pre.concat(shuffle(ALL.filter(function(x){if(!x.id||seen[x.id])return false;seen[x.id]=1;return true;})).slice(0,Math.max(0,FL_MAX-pre.length)));
+  st.insertBefore(cv,nm);
+  function size(){var d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(st.clientWidth*d);cv.height=Math.round(st.clientHeight*d);cx.imageSmoothingQuality='high';draw();}
+  function draw(){var f=ring[idx];if(!f)return;var w=f.naturalWidth||f.width,h=f.naturalHeight||f.height,k=(small?Math.max:Math.min)(cv.width/w,cv.height/h);
+    cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(f,(cv.width-w*k)/2,(cv.height-h*k)/2,w*k,h*k);}
+  function add(f){if(done){if(f.close)f.close();return;}
+    if(!ring.length){ring.push(f);draw();}else ring.splice(idx+1,0,f);}
+  function ready(im){
+    /* erst decode() (läuft im Hintergrund), dann Bitmap – sonst entpackt der Browser beim Zeichnen und es hakt */
+    return(im.decode?im.decode():Promise.resolve()).then(function(){
+      return window.createImageBitmap?createImageBitmap(im).then(add,function(){add(im);}):add(im);},function(){});}
+  function feed(){while(!done&&busy<FL_PAR&&todo.length)(function(x){
+    busy++;var im=x,go=function(){busy--;feed();};
+    if(!x._id){im=new Image();im.src='/img/_fl/'+x.id+'.webp';}
+    function ok(){if(im.naturalWidth)ready(im).then(go,go);else go();}
+    if(im.complete)ok();else{im.onload=ok;im.onerror=go;}
+  })(todo.shift());}
+  function tick(now){if(done)return;raf=requestAnimationFrame(tick);
+    /* kurz sammeln, damit der Lauf gleich flüssig beginnt; spätestens nach 2,5 s mit dem, was da ist */
+    if(ring.length<2||(ring.length<FL_START&&now-t0<2500))return;
+    if(now-lastT<FL_MS-4)return;lastT=now-lastT<FL_MS*2?lastT+FL_MS:now;idx=(idx+1)%ring.length;draw();}
+  function close(){if(done)return;done=true;todo=[];cancelAnimationFrame(raf);removeEventListener('resize',size);window.LJD_FL=null;fl.classList.add('out');
+    setTimeout(function(){fl.remove();ring.forEach(function(f){if(f.close)f.close();});ring=[];},800);}
+  addEventListener('resize',size);size();feed();raf=requestAnimationFrame(tick);
   if(!gate){/* schon beim Drücken schließen: Safari verliert den Klick, wenn das Bild darunter gerade wechselt */fl.addEventListener('pointerdown',close);fl.addEventListener('click',close);D.addEventListener('keydown',function k(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){D.removeEventListener('keydown',k);close();}});return;}
   var f=el('form','gf','<input type="password" placeholder="PASSWORD" aria-label="Passwort" autocomplete="current-password"><button type="submit" aria-label="Enter">→</button>');
   fl.appendChild(f);var inp=f.querySelector('input');
