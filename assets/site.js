@@ -9,7 +9,7 @@ var HOVER_SPEED=2600;// Hover-Slideshow: ms pro Bild
 var SEARCH_PH='SEARCH ARCHIVE — LICENSE VIA EMAIL';
 var SEARCH_MAX=24;
 var LICENSE_MAIL='contact@dreischulte.com';
-var COLORS=['#002FA7','#1B06C7','#005C70','#004E64','#0E2F24','#134611','#3A4322','#3D0C11','#5C0A24','#2E0854','#4B0082','#B8290F','#A63A14','#8A1538','#0F2A33','#1E293B','#261C2C','#33272A','#1C1C1C','#003B46','#003153','#1D3B2F','#4A2040','#2B2D42'];
+// Farben: siehe assets/farbe.js
 // -----------------------------------
 
 var mob=function(){return matchMedia('(max-width:768px),(hover:none)').matches;};
@@ -18,13 +18,6 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var ALL=[];Object.keys(S.p).forEach(function(k){S.p[k].i.forEach(function(x){ALL.push({p:k,l:x[0],s:x[1],w:x[2],h:x[3],n:x[4],m:x[5]||x[0],id:x[6]||''});});});
 
-/* Farbe pro Besuch */
-(function(){
-  var c;try{c=sessionStorage.getItem('ljd-col');var nv=performance.getEntriesByType('navigation')[0];
-    if(!c||(nv&&nv.type==='reload')){var a=COLORS.filter(function(x){return x!==c;});c=a[Math.random()*a.length|0];sessionStorage.setItem('ljd-col',c);}
-  }catch(x){c=COLORS[Math.random()*COLORS.length|0];}
-  H.style.setProperty('--bg',c);
-})();
 
 /* Jahreszahlen kursiv (auch in Fließtext) */
 function italicYears(root){
@@ -659,6 +652,41 @@ function idle(){
 
 }
 
+/* Helle Seiten: Kopfzeile, Tastenhinweis und Handy-Stern je nach Foto darunter weiß oder dunkel */
+function kontrast(){
+  if(H.classList.contains('dk'))return;
+  var cv=el('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});cv.width=cv.height=48;var maps={};
+  function map(im){ // Foto auf 48 × 48 Helligkeitswerte verkleinern (einmal je Bild)
+    var k=im.currentSrc||im.src;if(maps[k])return maps[k];if(!im.complete||!im.naturalWidth)return null;
+    try{cx.clearRect(0,0,48,48);cx.drawImage(im,0,0,48,48);var d=cx.getImageData(0,0,48,48).data,o=[];
+      for(var i=0;i<d.length;i+=4)o.push(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]);return maps[k]=o;}catch(e){return null;}
+  }
+  // 'w' = ganz auf dunklem/mittlerem Foto, 'd' = Seite oder helles Foto, '' = halb auf einem Foto
+  function look(e,ims){
+    var r=e.getBoundingClientRect(),res='d';
+    for(var n=0;n<ims.length;n++){var q=ims[n].r;
+      if(q.right<=r.left||q.left>=r.right||q.bottom<=r.top||q.top>=r.bottom)continue;
+      if(q.left>r.left+3||q.right<r.right-3||q.top>r.top+3||q.bottom<r.bottom-3){res='';continue;}
+      var m=+getComputedStyle(ims[n].im).opacity>.7&&map(ims[n].im);if(!m){res='';continue;}
+      var c=function(v){return Math.max(0,Math.min(47,v|0));},x0=c((r.left-q.left)/q.width*48),x1=c((r.right-q.left)/q.width*48),y0=c((r.top-q.top)/q.height*48),y1=c((r.bottom-q.top)/q.height*48),s=0,z=0;
+      for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){s+=m[y*48+x];z++;}
+      return s/z<150?'w':'d';
+    }
+    return res;
+  }
+  var top=D.getElementById('top');
+  function run(){
+    if(D.hidden||H.classList.contains('locked'))return;
+    var ims=[].map.call(D.querySelectorAll('.ph img,#hv img.on,#mslide img,.mth img'),function(im){return{im:im,r:im.getBoundingClientRect()};}).filter(function(o){return o.r.width>0&&o.r.right>0&&o.r.left<innerWidth&&o.r.bottom>0&&o.r.top<innerHeight;});
+    ['kh','mstar'].forEach(function(id){var e=D.getElementById(id);if(e)e.classList.toggle('kw',look(e,ims)==='w');});
+    if(!top||!/\b(home|project)\b/.test(D.body.className))return;
+    var els=[].slice.call(top.querySelectorAll('#name,.pshop,#srch input')).filter(function(e){return e.offsetWidth;}),v=els.map(function(e){return look(e,ims);}),ok=v.indexOf('')<0;
+    top.classList.toggle('kx',ok);els.forEach(function(e,i){e.classList.toggle('kw',ok&&v[i]==='w');});
+  }
+  var t=0;function soon(){if(!t)t=setTimeout(function(){t=0;run();},40);}
+  D.addEventListener('scroll',soon,true);addEventListener('resize',soon);setInterval(run,250);run();
+}
+
 function page(){
   accordions();
   mobileNav();
@@ -672,6 +700,7 @@ function page(){
   project();
   shop();
   idle();
+  kontrast();
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',run);else run();
 })();
