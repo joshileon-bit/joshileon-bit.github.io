@@ -590,7 +590,7 @@ function idle(){
     ss=el('div','','<div class="mg-top"><span class="mg-name"></span><span class="mg-st"></span><button type="button" class="mg-x">CLOSE ×</button></div><div class="mg-stage"></div>'+
       '<div class="ss-bar"><span class="ss-me">LEON JOSHUA DREISCHULTE</span><span class="ss-mid"></span><button type="button" class="ss-lic">LICENSE THIS IMAGE</button></div>');
     ss.id='ss';D.body.appendChild(ss);ss.dataset.t=Date.now();
-    requestAnimationFrame(function(){ss.classList.add('on');});
+    requestAnimationFrame(function(){if(ss)ss.classList.add('on');});/* kann schon wieder geschlossen sein */
     ss.querySelector('.mg-x').addEventListener('click',close);
     ss.querySelector('.ss-lic').addEventListener('click',function(e){e.stopPropagation();var x=cur&&cur.id?cur:IMGS[Math.random()*IMGS.length|0];close();setTimeout(function(){licensePanel([x]);},50);});
     D.addEventListener('keydown',gameKey,true);
