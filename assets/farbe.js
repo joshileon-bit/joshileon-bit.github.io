@@ -3,12 +3,9 @@
 (function(){
   var H=document.documentElement;
   var COLORS=[ // Farbe, Gewicht (Anteil), 1 = dunkle Seite mit weißer Schrift
-    ['#FFFFFF',50,0], // Weiß, am häufigsten
-    ['#F6F3EC',10,0], // Offwhite
-    ['#E6E6E7',10,0], // leichtes Grau
-    ['#1C0F1B',10,1], // Plum Black
-    ['#1B06C7',10,1], // Neonblau
-    ['#A8151B',10,1]  // Rot (Träger aus Aftersun)
+    ['#FFFFFF',50,0], // Weiß mit schwarzer Schrift, am häufigsten
+    ['#1B06C7',25,1], // Neonblau mit weißer Schrift
+    ['#A8151B',25,1]  // Rot mit weißer Schrift (Träger aus Aftersun)
   ];
   var c=null,k=function(h){return COLORS.filter(function(x){return x[0]===h;})[0];};
   function draw(old){
