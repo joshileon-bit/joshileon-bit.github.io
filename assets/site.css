@@ -505,3 +505,106 @@ html:not(.dk):not(.mnav-open) body.home #top:not(.kx),html:not(.dk):not(.mnav-op
 /* liegt etwas ganz auf einem dunklen oder mittelhellen Foto: reines Weiß (Klasse setzt kontrast() in site.js) */
 html:not(.dk) .kw{--fg:#fff!important;--w:255,255,255!important;color:#fff!important}
 html:not(.dk):not(.mnav-open) #kh.kw,html:not(.dk):not(.mnav-open) #mstar.kw{mix-blend-mode:normal}
+
+/* ==================================================================================
+   NEUES AUSSEHEN – wie Open Studio und Light Table Sessions
+   Eine Schrift, zwei Größen (15 und 18, Kleingedrucktes 13), normale Schreibweise,
+   durchgezogene feine Linien, Wörter statt Kästen, schwarze eckige Knöpfe. Kein Kursiv,
+   kein Grau, keine Schatten. Aufbau und Funktionen sind unverändert.
+   ================================================================================== */
+:root{--lh:1.4}
+body{text-transform:none;letter-spacing:0}
+button,input,textarea{letter-spacing:0!important}
+em,i,em.yr,#lb .lb-n b,.sr-cap b,#sra figcaption b,.sh-tabs button.on,#ss .ss-mid,#licp .lp-l,#licp .lp-n,#srch .pshop,#srch input,#kh .kt{font-style:normal}
+#lb .lb-lic:hover{font-style:normal}
+#name{font-size:18px;letter-spacing:0}
+#fl .fl-n{font-size:18px;letter-spacing:0}
+::placeholder{color:inherit!important;opacity:1!important}
+
+/* Kopf und Suche: Wort mit Linie darunter statt Kasten */
+#srch .pshop{font-size:15px;letter-spacing:0;margin-right:24px;padding:7px 0}
+#srch .pshop::after{bottom:4px}
+#srch input{border:0;border-bottom:1px solid rgb(var(--w));font-size:15px;text-transform:none;padding:7px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s var(--ease)}
+#srch input:focus{background-size:100% 1px}
+#srch button{border:0;font-size:15px;padding:7px 0 7px 14px}
+#srm{font-size:13px}
+.sr{box-shadow:none}
+.sr .sr-cap{font-size:13px;bottom:-22px}
+#sra figcaption{font-size:13px}
+.sr-lic{font-size:13px;letter-spacing:0;background:#000;color:#fff;padding:5px 9px}
+
+/* Startseite: Listen als Zeilen mit Linien */
+.acc.main>.acc-h{font-size:18px}
+#pp.drag{box-shadow:none}
+@media (min-width:769px) and (hover:hover){
+  .acc.main:not(.s-info)>.acc-b{padding-left:0}
+  .acc.main:not(.s-info)>.acc-b ul{column-gap:28px;margin-top:20px}
+  .s-commissions>.acc-b ul{width:100%;grid-template-columns:max-content minmax(0,1fr) max-content}
+  .acc.main:not(.s-info)>.acc-b li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-top:1px solid;padding:8px 0}
+  .s-commissions .acc-b .r{overflow:hidden;text-overflow:ellipsis}
+  .s-commissions .acc-b li:last-child,.s-projects .acc-b li:last-child,.s-books .acc-b li:last-child{border-bottom:1px solid}
+}
+.acc-b .m{padding-left:0}
+#tick{font-size:15px;border-top-color:rgb(var(--w))}
+
+/* Projekt- und Textseiten */
+.ptxt h1,#tpage h1{font-size:18px}
+#tpage{max-width:calc(62ch + 2*var(--pad))}
+#kh{font-size:13px;letter-spacing:0;text-shadow:none}
+#kh .k{border-radius:0;box-shadow:none}
+
+/* Lizenz-Fenster */
+#licp{background:rgba(0,0,0,.4);-webkit-backdrop-filter:none;backdrop-filter:none}
+#licp .lp-box{border-color:var(--fg)}
+#licp .lp-h,#licp .lp-p{font-size:18px;text-transform:none}
+#licp .lp-l{font-size:15px;letter-spacing:0;opacity:1;margin-top:26px}
+#licp .lp-hint,#licp .lp-foot,#licp .lp-opt,#licp .lp-n,#licp .lp-g button i{font-size:13px;opacity:1}
+#licp .lp-ids,#licp .lp-note{border:0;border-bottom:1px solid;padding:7px 0 9px;text-transform:none}
+#licp .lp-note::placeholder{font-size:16px;letter-spacing:0}
+#licp .lp-g{border-top-color:var(--fg)}
+#licp .lp-g button{border-bottom-color:var(--fg);font-size:15px;opacity:1;padding:9px 0;transition:background .2s,color .2s,padding .3s var(--ease)}
+#licp .lp-g button:hover{opacity:1;padding-left:8px}
+#licp .lp-g button.on{background:var(--fg);color:var(--bg);box-shadow:none;padding-left:12px}
+#licp .lp-go,#prod .pi-buy{letter-spacing:0;padding:13px 18px;font-size:15px}
+#licp .lp-go:disabled{opacity:.35}
+
+/* Shop */
+.sh-head,.sc span,#prod,#prod .pi-acc .acc-h,#prod .pi-txt{font-size:15px;letter-spacing:0}
+#shop h1{font-size:18px}
+.sh-tabs button,.sh-tabs button:hover,.sc-c,#prod .pi-cat,#prod .pi-price small,#prod .pi-l,#prod .pi-sz button,#prod .pi-st{opacity:1}
+.sh-tabs button.on,#prod .pi-sz button.on{text-decoration:underline;text-underline-offset:4px;border-color:transparent}
+.sc span.sc-c,#prod .pi-price small{font-size:13px}
+#prod .pi-acc,#prod .pi-acc:last-of-type{border-color:var(--fg)}
+#prod h1{font-size:18px}
+
+/* Memory */
+#ss .mg-top,#ss .ss-bar,.mg-win div{font-size:15px;letter-spacing:0}
+#ss .ss-mid{opacity:1}
+.mg-p{opacity:1}
+.mg-b{border-color:var(--fg);font-size:18px}
+.mg-win p,.mg-win em{font-size:18px;opacity:1}
+.mg-own{border-radius:0;font-size:13px}
+#ss .ss-lic{background:var(--fg);color:var(--bg);border:0;padding:11px 16px;letter-spacing:0}
+#ss .ss-lic b{opacity:1}
+
+@media (max-width:768px),(hover:none){
+  :root{--fs:15px}
+  #name{font-size:18px}
+  html.m-nav .acc.main>.acc-h{font-size:18px}
+  #srch input{font-size:16px}
+  .sc span{font-size:13px}
+}
+
+.s-info>.acc-b{padding-top:12px}
+
+/* Loader: ein Bild, ganz zu sehen; am Handy füllt es den Bildschirm (wie vorher) */
+#fl .fl-i{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#fl .fl-n,#fl .gf{z-index:2}
+@media (max-width:768px),(hover:none){#fl .fl-i{object-fit:cover}}
+
+/* Passwort-Seite: Zeile und Feld sitzen unten, damit das Bild frei bleibt */
+#fl.gate .gf{top:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));width:min(306px,calc(62vw + 46px));height:46px;filter:none}
+html #fl.gate .gf input,html #fl.gate .gf button{box-sizing:border-box;height:46px;background:rgba(28,15,27,.6);letter-spacing:0}
+#fl.gate .gf input{flex:1;width:auto;min-width:0}
+#fl.gate .gf input::placeholder{text-transform:none;letter-spacing:0}
+html #fl.gate .fl-n{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);box-sizing:border-box;width:min(306px,calc(62vw + 46px));padding:10px 14px;text-align:left;background:rgba(28,15,27,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.7);border-bottom:0;-webkit-text-fill-color:#fff;color:#fff;mix-blend-mode:normal;animation:none;font-size:16px}
