@@ -302,6 +302,7 @@ function search(){
   f.innerHTML='<input type="search" placeholder="'+SEARCH_PH+'" aria-label="search" autocomplete="off"><button type="button" class="sr-all"></button><button type="button" class="sr-del">Delete</button>';
   D.getElementById('top').appendChild(f);
   printShop(f);
+  var cnt=el('button','sr-cnt');cnt.type='button';cnt.textContent=imgs(ALL.length);cnt.setAttribute('aria-label',imgs(ALL.length)+' online, open archive');cnt.addEventListener('click',function(){archive(cnt);});f.insertBefore(cnt,f.querySelector('input'));
   var inp=f.querySelector('input'),all=f.querySelector('.sr-all'),del=f.querySelector('.sr-del'),msg=el('div');msg.id='srm';D.body.appendChild(msg);
   var last=[],z=60,cards=[];
   function clear(){cards.forEach(function(c){c.classList.add('bye');setTimeout(function(){c.remove();},400);});cards=[];msg.textContent='';all.classList.remove('on');f.classList.remove('has');}
@@ -335,14 +336,45 @@ function search(){
   del.addEventListener('click',function(){inp.value='';clear();trash();});
   all.addEventListener('click',function(){allView(last,inp.value);});
 }
+/* Archiv: alle Bilder oder nach Themen (S.th aus _themen.txt) */
+function imgs(n){return n+(n===1?' image':' images');}
+function gridInto(g,list){
+  g.textContent='';
+  list.forEach(function(x,i){var f=el('figure','','<img loading="lazy" src="'+esc(x.s)+'" width="'+x.w+'" height="'+x.h+'" alt="'+esc(x.id)+'" tabindex="0"><button type="button" class="sr-lic">License</button><figcaption><b>'+esc(x.id)+'</b> '+esc(S.p[x.p].t)+'</figcaption>');
+    f.addEventListener('click',function(e){if(e.target.closest('.sr-lic')){licensePanel([x]);return;}lightbox(list,i);});
+    f.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='IMG')lightbox(list,i);});g.appendChild(f);});
+}
+function archive(back){
+  var o=sraBox(),TH=S.th||[],pos=0;
+  o.innerHTML='<div class="sra-h"><span class="ar-n"></span><nav class="ar-v"><button type="button" data-v="img">Images</button>'+(TH.length?'<button type="button" data-v="th">Topics</button>':'')+'</nav><button type="button" class="sra-x" aria-label="Close">×</button></div><div class="ar-b"></div>';
+  var b=o.querySelector('.ar-b'),n=o.querySelector('.ar-n');
+  function uniq(t){var s={};t[1].forEach(function(u){u[1].forEach(function(i){s[i]=1;});});return Object.keys(s).map(Number).sort(function(a,c){return a-c;});}
+  function mark(v){o.querySelectorAll('.ar-v button').forEach(function(x){var on=x.dataset.v===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});}
+  function grid(list,title){
+    b.innerHTML=(title?'<div class="ar-t"><button type="button">← Topics</button><span>'+esc(title)+' — '+imgs(list.length)+'</span></div>':'')+'<div class="sra-g"></div>';
+    if(title)b.querySelector('.ar-t button').onclick=function(){topics();o.scrollTop=pos;};
+    gridInto(b.querySelector('.sra-g'),list);o.scrollTop=0;}
+  function topics(){mark('th');
+    b.innerHTML='<div class="ar-l">'+TH.map(function(t,i){return'<section><button type="button" class="ar-o" data-i="'+i+'"><span>'+esc(t[0])+'</span><em>'+uniq(t).length+'</em></button>'+t[1].map(function(u,j){return'<button type="button" data-i="'+i+'" data-j="'+j+'"><span>'+esc(u[0])+'</span><em>'+u[1].length+'</em></button>';}).join('')+'</section>';}).join('')+'</div><p class="ar-f">An image can belong to more than one topic.</p>';
+    b.querySelectorAll('.ar-l button').forEach(function(x){x.onclick=function(){pos=o.scrollTop;var t=TH[x.dataset.i],u=x.dataset.j===undefined?null:t[1][x.dataset.j];grid((u?u[1]:uniq(t)).map(function(i){return ALL[i];}),t[0]+(u?' / '+u[0]:''));};});
+    o.scrollTop=0;}
+  n.textContent=imgs(ALL.length);
+  o.querySelectorAll('.ar-v button').forEach(function(x){x.onclick=function(){if(x.dataset.v==='th')topics();else{mark('img');grid(ALL);}};});
+  o.querySelector('.sra-x').onclick=o._close;o._back=back;
+  mark('img');grid(ALL);o.classList.add('on');H.style.overflow='hidden';o.tabIndex=-1;o.focus({preventScroll:true});
+}
+function sraBox(){
+  var o=D.getElementById('sra');if(o)return o;
+  o=el('div');o.id='sra';D.body.appendChild(o);
+  o._close=function(){o.classList.remove('on');H.style.overflow='';if(o._back){o._back.focus({preventScroll:true});o._back=null;}};
+  D.addEventListener('keydown',function(e){if(e.key==='Escape'&&o.classList.contains('on')&&!(LB&&LB.classList.contains('on'))&&!(LP&&LP.classList.contains('on')))o._close();},true);
+  return o;
+}
 function allView(list,q){
-  var o=D.getElementById('sra');if(!o){o=el('div');o.id='sra';D.body.appendChild(o);
-    D.addEventListener('keydown',function(e){if(e.key==='Escape'&&o.classList.contains('on')&&!(LB&&LB.classList.contains('on'))&&!(LP&&LP.classList.contains('on'))){o.classList.remove('on');H.style.overflow='';}},true);}
-  o.innerHTML='<div class="sra-h"><span>'+esc(q)+' — '+list.length+' images</span><button aria-label="schließen">×</button></div><div class="sra-g"></div>';
-  var g=o.querySelector('.sra-g');
-  list.forEach(function(x,i){var f=el('figure','','<img loading="lazy" src="'+esc(x.s)+'" width="'+x.w+'" height="'+x.h+'" alt=""><button type="button" class="sr-lic">License</button><figcaption><b>'+esc(x.id)+'</b> '+esc(S.p[x.p].t)+'</figcaption>');
-    f.addEventListener('click',function(e){if(e.target.closest('.sr-lic')){licensePanel([x]);return;}lightbox(list,i);});g.appendChild(f);});
-  o.querySelector('button').onclick=function(){o.classList.remove('on');H.style.overflow='';};
+  var o=sraBox();
+  o.innerHTML='<div class="sra-h"><span>'+esc(q)+' — '+imgs(list.length)+'</span><button type="button" class="sra-x" aria-label="Close">×</button></div><div class="sra-g"></div>';
+  gridInto(o.querySelector('.sra-g'),list);
+  o.querySelector('.sra-x').onclick=o._close;
   o.classList.add('on');H.style.overflow='hidden';o.scrollTop=0;
 }
 function trash(){
