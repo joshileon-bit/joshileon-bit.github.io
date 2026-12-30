@@ -444,7 +444,8 @@ function mobileNav(){
   home.classList.add('mnav-panel');
   function fill(){if(loaded)return;loaded=true;
     fetch('/').then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,'text/html').getElementById('home');if(!d)return;
-      home.innerHTML=d.innerHTML;accordions(home);italicYears(home);thumbs(home);moveSearch();});}
+      var ms=D.getElementById('msr');/* Suche + Print shop stecken schon im Menü: beim Nachladen der Reiter behalten */
+      home.innerHTML=d.innerHTML;if(ms)home.insertBefore(ms,home.firstChild);accordions(home);italicYears(home);thumbs(home);moveSearch();});}
   function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o){fill();home.scrollTop=0;}moveSearch();}
   b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
   D.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
