@@ -302,8 +302,13 @@ function search(){
   f.innerHTML='<input type="search" placeholder="'+SEARCH_PH+'" aria-label="search" autocomplete="off"><button type="button" class="sr-all"></button><button type="button" class="sr-del">Delete</button>';
   D.getElementById('top').appendChild(f);
   printShop(f);
-  var cnt=el('button','sr-cnt');cnt.type='button';cnt.textContent=imgs(ALL.length);cnt.setAttribute('aria-label',imgs(ALL.length)+' online, open archive');cnt.addEventListener('click',function(){archive(cnt);});f.insertBefore(cnt,f.querySelector('input'));
+  var cnt=el('button','sr-cnt');cnt.type='button';imgs(ALL.length).split('').forEach(function(c){var s=el('span');s.setAttribute('aria-hidden','true');s.textContent=c===' '?'\u00a0':c;cnt.appendChild(s);});cnt.setAttribute('aria-label',imgs(ALL.length)+' online, open archive');cnt.addEventListener('click',function(){archive(cnt);});f.insertBefore(cnt,f.querySelector('input'));
   var inp=f.querySelector('input'),all=f.querySelector('.sr-all'),del=f.querySelector('.sr-del'),msg=el('div');msg.id='srm';D.body.appendChild(msg);
+  if(D.body.classList.contains('project')&&!mob()){/* Projektseiten: nur das Wort „Search“, klappt beim Anklicken auf – die Fotos bleiben frei */
+    f.classList.add('zu');inp.placeholder='Search';
+    inp.addEventListener('focus',function(){f.classList.remove('zu');inp.placeholder=SEARCH_PH;});
+    inp.addEventListener('blur',function(){if(!inp.value){f.classList.add('zu');inp.placeholder='Search';}});
+    del.addEventListener('click',function(){f.classList.add('zu');inp.placeholder='Search';});}
   var last=[],z=60,cards=[];
   function clear(){cards.forEach(function(c){c.classList.add('bye');setTimeout(function(){c.remove();},400);});cards=[];msg.textContent='';all.classList.remove('on');f.classList.remove('has');}
   function card(x,i,n){
@@ -664,13 +669,12 @@ function idle(){
 
 }
 
-/* Helle Seiten: Kopfzeile, Tastenhinweis und Handy-Stern je nach Foto darunter weiß oder dunkel */
+/* Kopfzeile, Tastenhinweis und Handy-Stern je nach Foto darunter weiß oder dunkel */
 function kontrast(){
-  if(H.classList.contains('dk'))return;
   var cv=el('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});cv.width=cv.height=48;var maps={};
   function map(im){ // Foto auf 48 × 48 Helligkeitswerte verkleinern (einmal je Bild)
     var k=im.currentSrc||im.src;if(maps[k])return maps[k];if(!im.complete||!im.naturalWidth)return null;
-    try{cx.clearRect(0,0,48,48);cx.drawImage(im,0,0,48,48);var d=cx.getImageData(0,0,48,48).data,o=[];
+    try{cx.clearRect(0,0,48,48);cx.drawImage(im,0,0,48,48);var d=cx.getImageData(0,0,48,48).data,o=[];if(d[4*(24*48+24)+3]<255)return null;/* Safari: noch nicht entpackt, gleich nochmal versuchen */
       for(var i=0;i<d.length;i+=4)o.push(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]);return maps[k]=o;}catch(e){return null;}
   }
   // 'w' = ganz auf dunklem/mittlerem Foto, 'd' = Seite oder helles Foto, '' = halb auf einem Foto
@@ -686,13 +690,22 @@ function kontrast(){
     }
     return res;
   }
+  // Blaue/rote Seiten: true, wenn das Element überwiegend auf hellem Foto liegt (Seite selbst zählt als dunkel)
+  function hell(e,ims){
+    var r=e.getBoundingClientRect(),s=0,z=0;if(e.parentNode.id!=='srch'&&e.tagName==='SPAN')r={left:r.left-7,top:r.top,width:r.width+14,height:r.height};/* einzelner Buchstabe: Nachbarn mitzählen, sonst flackert es */
+    for(var a=0;a<12;a++)for(var b=0;b<3;b++){var x=r.left+r.width*(a+.5)/12,y=r.top+r.height*(b+.5)/3;z++;
+      for(var n=0;n<ims.length;n++){var q=ims[n].r;if(x<q.left||x>=q.right||y<q.top||y>=q.bottom)continue;
+        var m=ims[n].m;if(m)s+=m[((y-q.top)/q.height*48|0)*48+((x-q.left)/q.width*48|0)];break;}}
+    return s/z>135;
+  }
   var top=D.getElementById('top');
   function run(){
     if(D.hidden||H.classList.contains('locked'))return;
     var ims=[].map.call(D.querySelectorAll('.ph img,#hv img.on,#mslide img,.mth img'),function(im){return{im:im,r:im.getBoundingClientRect()};}).filter(function(o){return o.r.width>0&&o.r.right>0&&o.r.left<innerWidth&&o.r.bottom>0&&o.r.top<innerHeight;});
+    if(H.classList.contains('dk')){ims.forEach(function(o){o.m=+getComputedStyle(o.im).opacity>.7&&map(o.im);});[].forEach.call(D.querySelectorAll('#kh,#mstar,#name,.pshop span,.sr-cnt span,#srch input'),function(e){e.classList.toggle('kb',!H.classList.contains('mnav-open')&&!!e.offsetWidth&&hell(e,ims));});return;}
     ['kh','mstar'].forEach(function(id){var e=D.getElementById(id);if(e)e.classList.toggle('kw',look(e,ims)==='w');});
     if(!top||!/\b(home|project)\b/.test(D.body.className))return;
-    var els=[].slice.call(top.querySelectorAll('#name,.pshop,#srch input')).filter(function(e){return e.offsetWidth;}),v=els.map(function(e){return look(e,ims);}),ok=v.indexOf('')<0;
+    var els=[].slice.call(top.querySelectorAll('#name,.pshop,.sr-cnt,#srch input')).filter(function(e){return e.offsetWidth;}),v=els.map(function(e){return look(e,ims);}),ok=v.indexOf('')<0;
     top.classList.toggle('kx',ok);els.forEach(function(e,i){e.classList.toggle('kw',ok&&v[i]==='w');});
   }
   var t=0;function soon(){if(!t)t=setTimeout(function(){t=0;run();},40);}
