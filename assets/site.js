@@ -225,13 +225,95 @@ function licOld(x){return'mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('
 /* Lizenz-Fenster: Bildnummer(n) + Nutzung + Platzierung + Reichweite → Preis; „Request“ öffnet eine fertig ausgefüllte E-Mail */
 var LP=null;
 function eur(v){return(Math.round(v/5)*5).toLocaleString('de-DE')+' €';}
+function lpBase(label){/* gemeinsames Fenster für Lizenz und Bestellung */
+  if(!LP){LP=el('div');LP.id='licp';LP.setAttribute('role','dialog');LP.setAttribute('aria-modal','true');D.body.appendChild(LP);
+    LP.addEventListener('click',function(e){if(e.target===LP)closeLP();});
+    D.addEventListener('keydown',function(e){if(e.key==='Escape'&&LP.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();closeLP();}/* stopImmediate: sonst schließt derselbe Esc danach auch die Lightbox */},true);}
+  LP.setAttribute('aria-label',label);
+}
+function closeLP(){LP.classList.remove('on');if(LP._back){LP._back.focus({preventScroll:true});LP._back=null;}}
+/* Senden direkt auf der Seite (S.form aus _formular.txt); ohne Eintrag öffnet sich wie bisher das E-Mail-Programm */
+var MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function fEmail(){return'<label class="lp-l">Your email<input class="lp-ids lp-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label>';}
+function fTrap(){return'<input class="lp-trap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">';}
+function lpErr(t,html){var e=LP.querySelector('.lp-err'),g=LP.querySelector('.lp-go');g.parentNode.insertBefore(e,g);e.innerHTML=html?t:esc(t);}
+function lpNeed(sel,t){var f=LP.querySelector(sel);lpErr(t);f.closest('label').insertAdjacentElement('afterend',LP.querySelector('.lp-err'));f.addEventListener('input',function(){lpErr('');},{once:true});f.focus();f.scrollIntoView({block:'center'});return false;}
+function lpMail(){var v=LP.querySelector('.lp-mail').value.trim();return MAILRE.test(v)||lpNeed('.lp-mail','Please enter your email address.');}
+function sendForm(o){/* o: subj, text, name, mail, mailto, done */
+  var F=S.form,go=LP.querySelector('.lp-go'),lab=go.textContent,box=LP.querySelector('.lp-box');
+  function ok(){box.innerHTML='<button type="button" class="lp-x" aria-label="Close">×</button><div class="lp-h">Thank you</div><p>'+esc(o.done)+'</p><p>I will reply to '+esc(o.mail)+'.</p>'+(F.t||window.LJD_TEST?'<p>[Test mode: nothing was sent.]</p>':'');
+    var x=box.querySelector('.lp-x');x.onclick=closeLP;if(LP.classList.contains('on'))x.focus({preventScroll:true});LP.scrollTop=0;}
+  if(LP.querySelector('.lp-trap').value){ok();return;}
+  lpErr('');go.disabled=true;go.textContent='Sending …';
+  if(F.t||window.LJD_TEST){setTimeout(ok,700);return;}
+  var C=new AbortController(),T=setTimeout(function(){C.abort();},20000);
+  fetch(F.u,{method:'POST',signal:C.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:F.k,subject:o.subj,from_name:o.name||'dreischulte.com',name:o.name||'',email:o.mail,message:o.text})})
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){if(!r.ok||j.success!==true)throw 0;});})
+    .then(function(){clearTimeout(T);if(box.isConnected)ok();})
+    .catch(function(){clearTimeout(T);if(!box.isConnected)return;go.disabled=false;go.textContent=lab;lpErr('Sending did not work. Please try again or <a href="'+esc(o.mailto)+'">send it by email</a>.',true);});
+}
+/* Ausverkauft / bald: nur E-Mail-Adresse hinterlassen */
+function notifyPanel(P,back){
+  lpBase('Get notified');var name=P.t+(P.y?', '+P.y:'');
+  LP.innerHTML='<div class="lp-box"><button type="button" class="lp-x" aria-label="Close">×</button><div class="lp-h">Get notified</div><div>'+esc(name)+'</div>'+fEmail()+fTrap()+'<div class="lp-err" role="alert"></div><button type="button" class="lp-go">Send</button></div>';
+  LP.querySelector('.lp-x').onclick=closeLP;
+  LP.querySelector('.lp-go').onclick=function(){if(!lpMail())return;var m=LP.querySelector('.lp-mail').value.trim(),s='Next edition: '+name,t='Please let me know about the next edition / restock of '+name+'.\n\nEmail: '+m;
+    sendForm({subj:s,text:t,mail:m,mailto:'mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(t),done:'You will hear from me about the next edition.'});};
+  LP.classList.add('on');LP._back=back;LP.querySelector('.lp-mail').focus({preventScroll:true});
+}
+/* Bestell-Fenster im Print shop: Größe, Anzahl, Ziel, Adresse → Summe; öffnet eine fertig ausgefüllte E-Mail */
+function money(v){return'€ '+(v%1?v.toFixed(2).replace('.',','):String(v));}
+function orderPanel(P,cur,back){
+  lpBase('Order');
+  var st={sz:cur,to:-1},q=1,MAXQ=10;
+  function opts(g,arr){return arr.map(function(o,i){return'<button type="button" data-g="'+g+'" data-i="'+i+'"><span>'+esc(o[0])+'</span><em>'+esc(o[1])+'</em></button>';}).join('');}
+  LP.innerHTML='<div class="lp-box"><button type="button" class="lp-x" aria-label="Close">×</button>'+
+    '<div class="lp-h">Order</div>'+
+    '<div class="lp-imgs">'+P.im.map(function(s){return'<img src="'+esc(s)+'" alt="">';}).join('')+'</div>'+
+    '<div>'+esc(P.t)+'<br>'+esc(P.c)+'</div>'+
+    '<div class="lp-l">Size</div><div class="lp-g">'+opts('sz',P.sz.map(function(z){return[z.label,z.price!=null?money(z.price):''];}))+'</div>'+
+    '<div class="lp-l">Quantity</div><div class="lp-q"><button type="button" data-q="-1" aria-label="Less">−</button><span aria-live="polite">1</span><button type="button" data-q="1" aria-label="More">+</button></div>'+
+    '<div class="lp-l">Ship to</div><div class="lp-g">'+opts('to',P.ship.map(function(o){return[o[0],o[1]!=null?money(o[1]):'on request'];}))+'</div>'+
+    '<label class="lp-l">Name<input class="lp-ids lp-name" type="text" autocomplete="name"></label>'+
+    (S.form?fEmail()+fTrap():'')+
+    '<label class="lp-l">Shipping address<textarea class="lp-note lp-adr" rows="3" autocomplete="street-address" placeholder="Street, postcode, city, country"></textarea></label>'+
+    '<label class="lp-l">Note <span class="lp-opt">optional</span><textarea class="lp-note lp-msg" rows="2" placeholder="Dedication, gift, framing …"></textarea></label>'+
+    '<div class="lp-sum"><span class="lp-p"></span><span class="lp-n"></span></div>'+
+    '<div class="lp-err" role="alert"></div>'+
+    '<button type="button" class="lp-go">'+(S.form?'Send order request':'Order via email')+'</button>'+
+    '<div class="lp-foot">'+(S.form?'This is a non-binding request, you pay nothing now. I will reply by email with a confirmation and the payment details. Your details are only used to handle your order.':'This opens a ready-made email, you only have to send it. I will reply with a confirmation and the payment details. You pay nothing now.')+'</div></div>';
+  function $(s){return LP.querySelector(s);}
+  function calc(){
+    LP.querySelectorAll('.lp-g button').forEach(function(b){var on=st[b.dataset.g]===+b.dataset.i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+    $('.lp-q span').textContent=q;$('[data-q="-1"]').disabled=q<2;$('[data-q="1"]').disabled=q>=MAXQ;
+    var z=P.sz[st.sz]||{},o=P.ship[st.to],need=P.ship.length&&!o,sum=z.price!=null?z.price*q:null,ship=o?o[1]:null;
+    $('.lp-go').disabled=!!need;
+    $('.lp-p').textContent=need?'Select where to ship':sum==null?'Price on request':'Total '+money(sum+(ship||0));
+    $('.lp-n').textContent=need||sum==null?'':o?(ship!=null?'incl. '+money(ship)+' shipping':'plus shipping, on request'):P.note;
+    return need?null:{z:z,o:o,sum:sum,ship:ship};}
+  LP.querySelectorAll('.lp-g button').forEach(function(b){b.addEventListener('click',function(){st[b.dataset.g]=+b.dataset.i;calc();});});
+  LP.querySelectorAll('.lp-q button').forEach(function(b){b.addEventListener('click',function(){q=Math.max(1,Math.min(MAXQ,q+ +b.dataset.q));calc();});});
+  $('.lp-x').onclick=closeLP;
+  $('.lp-go').onclick=function(){var r=calc();if(!r)return;
+    if(S.form){if(!$('.lp-name').value.trim()){lpNeed('.lp-name','Please enter your name.');return;}if(!lpMail())return;if(!$('.lp-adr').value.trim()){lpNeed('.lp-adr','Please enter your shipping address.');return;}}
+    var name=P.t+(P.y?', '+P.y:''),msg=$('.lp-msg').value.trim();
+    var l=['Hello Leon,','','I would like to order:','',name+' ('+P.c+')','Size: '+(r.z.label||''),'Quantity: '+q];
+    if(r.sum!=null)l.push('Price: '+money(r.sum));
+    if(r.o)l.push('Shipping to '+r.o[0]+': '+(r.ship!=null?money(r.ship):'on request'));
+    if(r.sum!=null&&(!r.o||r.ship!=null))l.push('Total: '+money(r.sum+(r.ship||0)));
+    l.push('','Name: '+$('.lp-name').value.trim(),'Shipping address:',$('.lp-adr').value.trim());
+    if(S.form)l.push('','Email: '+$('.lp-mail').value.trim());
+    if(msg)l.push('','Note: '+msg);
+    l.push('','Thank you!');
+    var url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('Order: '+name+(r.z.label?' – '+r.z.label:''))+'&body='+encodeURIComponent(l.join('\r\n'));
+    if(S.form){sendForm({subj:'Order: '+name+(r.z.label?' – '+r.z.label:''),text:l.join('\n'),name:$('.lp-name').value.trim(),mail:$('.lp-mail').value.trim(),mailto:url,done:'Your order request for '+P.t+' has been sent.'});return;}
+    LP.dataset.mail=url;if(!window.LJD_TEST)location.href=url;};
+  calc();LP.classList.add('on');LP.scrollTop=0;LP._back=back;$('.lp-x').focus({preventScroll:true});
+}
 function licensePanel(items){
   var L=S.lic;if(!L||!L.pl||!L.pl.length){location.href=licOld(items[0]);return;}
   var byId={};ALL.forEach(function(a){byId[a.id.toLowerCase()]=a;});
-  if(!LP){LP=el('div');LP.id='licp';LP.setAttribute('role','dialog');LP.setAttribute('aria-modal','true');LP.setAttribute('aria-label','Licensing request');D.body.appendChild(LP);
-    LP.addEventListener('click',function(e){if(e.target===LP)closeLP();});
-    D.addEventListener('keydown',function(e){if(e.key==='Escape'&&LP.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();closeLP();}/* stopImmediate: sonst schließt derselbe Esc danach auch die Lightbox */},true);}
-  function closeLP(){LP.classList.remove('on');}
+  lpBase('Licensing request');
   var SHOW=!!L.show,PL=SHOW?L.pl:L.pl.concat([['Other · special request',0]]);
   var st={use:0,pl:-1,reach:1};
   function opts(name,arr,fmt){return arr.map(function(o,i){var lab=o[0].split(' · ');return'<button type="button" data-g="'+name+'" data-i="'+i+'"><span>'+esc(lab[0])+(lab[1]?' <i>'+esc(lab[1])+'</i>':'')+'</span>'+(fmt?'<em>'+fmt(o[1])+'</em>':'')+'</button>';}).join('');}
@@ -243,9 +325,11 @@ function licensePanel(items){
     '<div class="lp-l">Placement</div><div class="lp-g">'+opts('pl',PL,SHOW&&function(v){return v?eur(v):'';})+'</div>'+
     '<div class="lp-l">Reach</div><div class="lp-g lp-3">'+opts('reach',L.reach,SHOW&&function(v){return v===1?'':'× '+String(v).replace('.',',');})+'</div>'+
     '<label class="lp-l">Note / special requests <span class="lp-opt">optional</span><textarea class="lp-note" rows="3" placeholder="Publication, date, exclusivity, duration, print run …"></textarea></label>'+
+    (S.form?'<label class="lp-l">Name / company<input class="lp-ids lp-name" type="text" autocomplete="name"></label>'+fEmail()+fTrap():'')+
     '<div class="lp-sum"><span class="lp-p">Select a placement</span><span class="lp-n"></span></div>'+
-    '<button type="button" class="lp-go" disabled>'+(SHOW?'Request via email':'Request a quote')+'</button>'+
-    '<div class="lp-foot">'+(SHOW?'One-time use, print and digital in context. Exclusive rights, longer periods, posters and video on request. Final offer by email.':'Every license is quoted individually. Special requests — exclusive rights, longer periods, posters, video or anything not listed? Just add a note and we will prepare a tailored offer right away.')+'</div></div>';
+    '<div class="lp-err" role="alert"></div>'+
+    '<button type="button" class="lp-go" disabled>'+(S.form?'Send request':SHOW?'Request via email':'Request a quote')+'</button>'+
+    '<div class="lp-foot">'+(SHOW?'One-time use, print and digital in context. Exclusive rights, longer periods, posters and video on request. Final offer by email.':'Every license is quoted individually. Special requests — exclusive rights, longer periods, posters, video or anything not listed? Just add a note and we will prepare a tailored offer right away.')+(S.form?' Your details are only used to answer your request.':'')+'</div></div>';
   var ids=LP.querySelector('.lp-ids');ids.value=items.map(function(x){return x.id;}).join(', ');
   function chosen(){return ids.value.split(/[\s,;]+/).map(function(t){t=t.trim().toLowerCase();if(/^\d{3,5}$/.test(t))t='ljd-'+t;return byId[t];}).filter(function(a,i,arr){return a&&arr.indexOf(a)===i;});}
   function calc(){var im=chosen(),n=im.length;
@@ -261,18 +345,22 @@ function licensePanel(items){
   ids.addEventListener('input',calc);
   LP.querySelector('.lp-x').onclick=closeLP;
   LP.querySelector('.lp-go').onclick=function(){var r=calc();if(!r)return;
+    if(S.form){if(!LP.querySelector('.lp-name').value.trim()){lpNeed('.lp-name','Please enter your name.');return;}if(!lpMail())return;}
     var lab=function(o){return o[0].replace(' · ',' – ');};
     var lines=['Hello Leon,','','I would like to license the following image(s):'];
     r.im.forEach(function(a){lines.push('• '+a.id+' – '+location.origin+'/'+a.p+'/  ('+a.n+')');});
     var note=LP.querySelector('.lp-note').value.trim();
     lines.push('','Use: '+lab(L.use[st.use]),'Placement: '+lab(PL[st.pl]),'Reach: '+lab(L.reach[st.reach]));
     if(SHOW)lines.push('Estimated fee: '+eur(r.tot)+' net'+(L.vat?' (+ '+String(L.vat).replace('.',',')+' % VAT)':'')+(r.im.length>1?' for '+r.im.length+' images':''));
-    lines.push('','Note / special requests:',note||'','','Publication / client:','Planned publication date:','','Name:','Company / address for invoice:','','Thank you!');
+    var nm=S.form?LP.querySelector('.lp-name').value.trim():'',em=S.form?LP.querySelector('.lp-mail').value.trim():'';
+    if(S.form)lines.push('','Note / special requests: '+(note||'–'),'','Name / company: '+nm,'Email: '+em);
+    else lines.push('','Note / special requests:',note||'','','Publication / client:','Planned publication date:','','Name:','Company / address for invoice:','','Thank you!');
     if(SHOW){lines.push('','———','FEE OVERVIEW (net, one-time use, print + digital in context)');
       L.pl.forEach(function(o){lines.push(lab(o)+': '+eur(o[1]));});
       lines.push('Factors: '+L.use.concat(L.reach).filter(function(o){return o[1]!==1;}).map(function(o){return o[0].split(' · ')[0]+' × '+String(o[1]).replace('.',',');}).join(' · '),
         'Each additional image in the same request: −'+L.disc+' %','Exclusive rights, longer periods, posters and video on request.');}
     var url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent((SHOW?'Licensing request: ':'Quote request: ')+r.im.map(function(a){return a.id;}).join(', '))+'&body='+encodeURIComponent(lines.join('\n'));
+    if(S.form){sendForm({subj:(SHOW?'Licensing request: ':'Quote request: ')+r.im.map(function(a){return a.id;}).join(', '),text:lines.join('\n'),name:nm,mail:em,mailto:url,done:'Your request for '+(r.im.length>1?r.im.length+' images':r.im[0].id)+' has been sent.'});return;}
     LP.dataset.mail=url;if(!window.LJD_TEST)location.href=url;};
   calc();LP.classList.add('on');LP.scrollTop=0;
 }
@@ -565,12 +653,14 @@ function shop(){
   var P;try{P=JSON.parse(D.getElementById('prod-data').textContent);}catch(x){return;}
   var cur=0,price=pr.querySelector('.pr'),buy=pr.querySelector('.pi-buy');
   function upd(){var z=P.sz[cur];if(!z)return;if(price)price.textContent=z.price!=null?'€ '+String(z.price).replace('.',','):'';
-    if(buy&&buy.dataset.mail==='order')buy.textContent=z.link?'Buy now':'Order via email';}
+    if(buy&&buy.dataset.mail==='order')buy.textContent=z.link?'Buy now':'Order';}
   pr.querySelectorAll('.pi-sz button').forEach(function(b){b.addEventListener('click',function(){cur=+b.dataset.i;pr.querySelectorAll('.pi-sz button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});upd();});});
   upd();
+  if(buy){buy.tabIndex=0;buy.setAttribute('role','button');buy.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();buy.click();}});}
   if(buy)buy.addEventListener('click',function(e){e.preventDefault();var z=P.sz[cur]||{},name=P.t+(P.y?', '+P.y:''),url;
     if(buy.dataset.mail==='order'&&z.link){url=z.link;}
-    else if(buy.dataset.mail==='order'){url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('Order: '+name+(z.label?' – '+z.label:''))+'&body='+encodeURIComponent('Hello Leon,\n\nI would like to order:\n'+name+(z.label?'\nSize: '+z.label:'')+(z.price!=null?'\nPrice: € '+z.price+' ('+P.note.toLowerCase()+')':'')+'\nQuantity: 1\n\nName:\nShipping address:\n\nThank you!');}
+    else if(buy.dataset.mail==='order'){orderPanel(P,cur,buy);return;}
+    else if(S.form){notifyPanel(P,buy);return;}
     else{url='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent('Next edition: '+name)+'&body='+encodeURIComponent('Hello Leon,\n\nplease let me know about the next edition / restock of '+name+'.\n\nThank you!');}
     buy.dataset.go=url;if(!window.LJD_TEST)location.href=url;});
   var figs=[].slice.call(pr.querySelectorAll('.pg img')),list=figs.map(function(im){return{s:im.currentSrc||im.src,l:im.dataset.l};});

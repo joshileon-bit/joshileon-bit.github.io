@@ -612,6 +612,24 @@ html #fl.gate .fl-n{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px))
 /* Links im Projekttext erkennbar machen */
 .ptxt p a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
+/* Bestell-Fenster: Anzahl */
+#licp .lp-q{display:flex;align-items:center;border-top:1px solid;border-bottom:1px solid}
+#licp .lp-q button{width:44px;height:40px;font-size:18px;text-align:left}
+#licp .lp-q button:last-child{text-align:right}
+#licp .lp-q button:disabled{opacity:.3}
+#licp .lp-q span{min-width:2em;text-align:center}
+#licp .lp-g:not(.lp-2):not(.lp-3) button.on{padding-right:12px}
+#licp .lp-note::placeholder{opacity:.5!important}
+#licp .lp-imgs img{min-width:0;flex:0 1 auto;object-fit:contain;object-position:left bottom}
+
+/* Senden direkt auf der Seite */
+#licp .lp-err{margin:0 0 10px;font-size:15px}
+#licp .lp-err:empty{display:none}
+#licp .lp-err a{text-decoration:underline;text-underline-offset:3px}
+#licp .lp-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#licp .lp-mail,#licp .lp-name{text-transform:none}
+#licp label+.lp-err{margin:8px 0 0}
+
 /* Bildanzahl neben der Suche + Archiv (Bilder / Themen) */
 #srch button.sr-cnt{display:block;padding:7px 0;margin-right:24px;white-space:nowrap;position:relative}
 #srch button.sr-cnt::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
