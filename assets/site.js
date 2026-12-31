@@ -701,7 +701,8 @@ function kontrast(){
   var top=D.getElementById('top');
   function run(){
     if(D.hidden||H.classList.contains('locked'))return;
-    var ims=[].map.call(D.querySelectorAll('.ph img,#hv img.on,#mslide img,.mth img'),function(im){return{im:im,r:im.getBoundingClientRect()};}).filter(function(o){return o.r.width>0&&o.r.right>0&&o.r.left<innerWidth&&o.r.bottom>0&&o.r.top<innerHeight;});
+    /* Handy: Fotos im Menü (.mth) zählen nie – zu ist es unsichtbar, offen liegt die Kopfzeile auf eigenem Untergrund */
+    var offen=H.classList.contains('mnav-open'),ims=[].map.call(offen?[]:D.querySelectorAll('.ph img,#hv img.on,#mslide img'),function(im){return{im:im,r:im.getBoundingClientRect()};}).filter(function(o){return o.r.width>0&&o.r.right>0&&o.r.left<innerWidth&&o.r.bottom>0&&o.r.top<innerHeight;});
     if(H.classList.contains('dk')){ims.forEach(function(o){o.m=+getComputedStyle(o.im).opacity>.7&&map(o.im);});[].forEach.call(D.querySelectorAll('#kh,#mstar,#name,.pshop span,.sr-cnt span,#srch input'),function(e){e.classList.toggle('kb',!H.classList.contains('mnav-open')&&!!e.offsetWidth&&hell(e,ims));});return;}
     ['kh','mstar'].forEach(function(id){var e=D.getElementById(id);if(e)e.classList.toggle('kw',look(e,ims)==='w');});
     if(!top||!/\b(home|project)\b/.test(D.body.className))return;
