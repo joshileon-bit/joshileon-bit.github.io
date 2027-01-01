@@ -111,10 +111,16 @@ function projekt(){
     if(e.target.closest('.lz')){if(buch)askPanel('Edit Elke, '+(i?'spread '+(BUCHNR[i-1]+1):'cover'));else licensePanel([list[i]]);return;}
     if(!buch)lightbox(list,i);});});
   var al=pj.querySelector('.alle'),t0=al&&al.textContent;if(al)al.addEventListener('click',function(){al.textContent=bi.classList.toggle('auf')?'Swipe instead →':t0;});
-  D.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
-    if(!d||mob()||e.metaKey||e.altKey||e.ctrlKey||D.querySelector('#lb.on,#licp.on,#sra.on,#ss')||/INPUT|TEXTAREA/.test(D.activeElement.tagName))return;
-    var top=D.getElementById('top').offsetHeight,ys=figs.map(function(f){return f.getBoundingClientRect().top-top;}),z=d>0?ys.filter(function(y){return y>4;})[0]:ys.filter(function(y){return y<-4;}).pop();
-    if(z===undefined)return;e.preventDefault();scrollBy({top:z,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+  pfeile(figs,bi);
+}
+/* Pfeiltasten: immer genau ein Bild weiter, auch wenn man schnell hintereinander drückt */
+function pfeile(figs,bi){
+  var ziel=-1,zt=0;
+  D.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0,quer=mob()&&bi&&bi.scrollWidth>bi.clientWidth+4;
+    if(!d||e.defaultPrevented||(quer&&/Up|Down/.test(e.key))||e.metaKey||e.altKey||e.ctrlKey||D.querySelector('#lb.on,#licp.on,#sra.on,#ss')||/INPUT|TEXTAREA|SELECT/.test(D.activeElement.tagName))return;
+    var top=quer?0:D.getElementById('top').offsetHeight,ys=figs.map(function(f){var r=f.getBoundingClientRect();return quer?r.left:r.top-top;}),von=Date.now()-zt<700&&ziel>=0?ys[ziel]:0,n=-1;
+    if(d>0){for(var i=0;i<ys.length&&n<0;i++)if(ys[i]>von+4)n=i;}else for(var k=ys.length-1;k>=0&&n<0;k--)if(ys[k]<von-4)n=k;
+    if(n<0)return;e.preventDefault();ziel=n;zt=Date.now();var w={behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'};w[quer?'left':'top']=ys[n];(quer?bi:window).scrollBy(w);});
 }
 
 /* ===== Suche ===== */
@@ -537,6 +543,7 @@ function shop(){
     buy.dataset.go=url;if(!window.LJD_TEST)location.href=url;});
   var figs=[].slice.call(pr.querySelectorAll('.pg img')),list=figs.map(function(im){return{s:im.currentSrc||im.src,l:im.dataset.l};});
   figs.forEach(function(im,i){im.addEventListener('click',function(){list[i].s=im.currentSrc||im.src;lightbox(list,i);});});
+  pfeile(figs);
 }
 /* ===== Ruhe: nach 30 s Reiter zu, nach 45 s Bildschirmschoner · RANDOM GAME: eins von 5 Spielen ===== */
 var IDLE_CLOSE=30000,IDLE_SAVER=45000;

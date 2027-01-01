@@ -227,3 +227,8 @@ body{--film:transparent;--rand:var(--fg)}
 :is(#st,#gross) .kon{margin-bottom:var(--a4)}:is(#st,#gross) .kon.klein{display:none}:is(#st,#gross) .ca{margin-bottom:var(--a3)}
 :is(#st,#gross) .kon+details{border-top:0}
 @media(max-width:768px){:is(#st,#gross) .kon.gross{display:none}:is(#st,#gross) .kon.klein{display:block;margin:var(--a4) 0 var(--a5);font-size:17px}:is(#st,#gross) .kc{align-self:flex-start;margin-top:0}:is(#st,#gross) .f1{margin-top:14px}:is(#st,#gross) .kon+details{border-top:1px solid var(--li)}}
+/* Mitte: immer ein ganzes Bild, License direkt darunter */
+#st .f1 .fr img{position:static;max-width:none;background:#e6e6e2}
+#st .f1 .fr .u{position:static;height:30px;line-height:30px}#st .f1 .fr .u button{line-height:30px}#st .f1{cursor:default}#st .f1 img{cursor:zoom-in}
+@media(max-width:768px){#st .f1{margin-left:0;margin-right:0}}
+@media(min-width:769px){#st .kon div{grid-template-columns:76px 1fr}}/* Mailadresse passt in die Spalte */
