@@ -45,7 +45,7 @@ a:hover{opacity:1}
 .ei{height:78%;aspect-ratio:170/210}
 /* Info */
 #info{display:grid;grid-template-columns:5fr 7fr;gap:0 var(--a6);padding:calc(var(--top) + var(--a5)) var(--pad) var(--a6);min-height:calc(100vh - 110px)}
-#info .kontakt{margin-top:var(--a5);font-size:var(--t3);line-height:1.6}#info .kontakt a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#info .kon{margin:var(--a5) 0 0;font-size:var(--t5)}
 #info section{max-width:62ch;line-height:1.5;border-top:1px solid var(--li);padding:var(--a3) 0 var(--a5)}#info h2{font:inherit;font-size:var(--t2);letter-spacing:-.015em;margin:0 0 var(--a3)}
 /* Textseiten */
 #tpage{padding-top:calc(var(--top) + var(--a5));line-height:1.5}#tpage h1{margin-bottom:var(--a5)}#tpage a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -64,4 +64,7 @@ html.m-nav #home.mnav-panel{display:block}
 #pj .bi{order:1;margin-top:var(--a4);display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}#pj .bi::-webkit-scrollbar{display:none}#pj .bi figure{flex:none;margin:0;scroll-snap-align:start}#pj .bi figure>img{height:82vw;width:auto;max-width:none}
 #pj .bi.auf{display:block}#pj .bi.auf figure{margin-bottom:6px}#pj .bi.auf figure>img{width:100%;height:auto}.lz{font-size:16px;padding:10px var(--pad) 12px;min-height:44px}#pj .bu figure{width:100vw}#pj .bu .lz{left:0;bottom:0}
 #pj .alle{display:block;order:2;padding:var(--a2) var(--pad) var(--a3);text-align:right;font-size:17px;text-decoration:underline;text-underline-offset:4px;width:100%;min-height:44px}
-#info{display:block;padding-top:calc(var(--top) + var(--a4))}#info .kontakt{margin:var(--a4) 0 var(--a5)}#info section,#tpage,#pj .txt{font-size:18px}#tpage h1,#shop h1{font-size:40px}}
+#info{display:block;padding-top:calc(var(--top) + var(--a4))}#info .kon{margin:var(--a4) 0 var(--a5);font-size:17px}#info section,#tpage,#pj .txt{font-size:18px}#tpage h1,#shop h1{font-size:40px}}
+/* Kontaktblock */
+.kon div{grid-template-columns:86px 1fr;padding:6px 0 7px}.kon a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+@media(max-width:768px){.kon div{padding:0;grid-template-columns:100px 1fr}.kon dt,.kon dd{padding:9px 0}.kon dd a{display:inline-block}}
