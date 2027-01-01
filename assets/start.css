@@ -232,3 +232,5 @@ body{--film:transparent;--rand:var(--fg)}
 #st .f1 .fr .u{position:static;height:30px;line-height:30px}#st .f1 .fr .u button{line-height:30px}#st .f1{cursor:default}#st .f1 img{cursor:zoom-in}
 @media(max-width:768px){#st .f1{margin-left:0;margin-right:0}}
 @media(min-width:769px){#st .kon div{grid-template-columns:76px 1fr}}/* Mailadresse passt in die Spalte */
+/* mit der Maus kein schwarzer Rahmen um den Slider, mit Tab-Taste schon */
+.mausi :is(#st,#gross) .fs:focus-visible{outline:none}
