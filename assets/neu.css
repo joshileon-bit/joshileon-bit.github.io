@@ -68,3 +68,5 @@ html.m-nav #home.mnav-panel{display:block}
 /* Kontaktblock */
 .kon div{grid-template-columns:86px 1fr;padding:6px 0 7px}.kon a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-width:768px){.kon div{padding:0;grid-template-columns:100px 1fr}.kon dt,.kon dd{padding:9px 0}.kon dd a{display:inline-block}}
+.kon div{position:relative}.kon dd a:after{content:"";position:absolute;inset:0}@media(hover:hover){.kon div:hover dt{color:inherit}}
+#info .bio{margin-top:var(--a3)}#info .bio a{text-decoration:underline;text-underline-offset:4px}
