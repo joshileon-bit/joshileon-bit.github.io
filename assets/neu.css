@@ -75,3 +75,25 @@ html.m-nav #home.mnav-panel{display:block}
 @media (min-width:1101px){.sh-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:80px 3vw}}
 @media (min-width:769px){#prod .pg.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-content:start}
 #prod .pg.set figure{margin:0}#prod .pg.set img{max-height:none}}
+/* Archiv: Bilder einkreisen */
+.kr-w{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.kr-l{position:absolute;inset:0;pointer-events:none;z-index:1}
+.kr-l svg{position:absolute;overflow:visible;pointer-events:none}.kr-l path{fill:none;stroke:#d3101c;stroke-linecap:round;stroke-linejoin:round}
+#sra .kr-h{font-size:15px;margin:0 0 20px;max-width:70ch}#sra .kr-h.an{color:#d3101c}.dk #sra .kr-h.an{color:inherit;text-decoration:underline}
+#sra .kr-w figure{cursor:crosshair}#sra .kr-w img{-webkit-user-drag:none}
+.kr-k{display:flex;gap:16px;font-size:13px;margin-top:2px}.kr-k button,#sra .kr-k .sr-lic{position:static;opacity:1;background:none;color:inherit;padding:3px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#sra.kr-an{padding-bottom:210px}
+.kr-u{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);color:var(--fg);border-top:1px solid;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom));display:none;font-size:15px}
+.kr-u.on{display:block}
+.kr-a{display:flex;align-items:center;gap:20px}.kr-a b{font-weight:inherit;font-size:20px;white-space:nowrap}.kr-a p{margin:0 auto 0 0;font-size:18px}.kr-a p b{font-size:inherit}
+.kr-t{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.kr-t::-webkit-scrollbar{display:none}.kr-t button{flex:none}#sra .kr-t img{height:48px;width:auto;display:block}.kr-t button:hover img{opacity:.5}
+.kr-z,.kr-c{text-decoration:underline;text-underline-offset:4px;font-size:15px}.kr-o{display:none}
+.kr-f{display:grid;grid-template-columns:1fr 1.4fr auto;gap:24px;align-items:end;margin-top:10px}.kr-f label{font-size:13px}
+.kr-f input:not(.kr-x){display:block;width:100%;font:inherit;font-size:17px;color:inherit;background:none;border:0;border-bottom:1px solid;border-radius:0;padding:6px 0 7px;outline-offset:3px}.kr-f ::placeholder{color:inherit;opacity:.65}
+.kr-g,.kr-o{background:var(--fg);color:var(--bg);font-size:16px;padding:12px 24px;white-space:nowrap}.kr-g:disabled{opacity:.5}
+.kr-x{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.kr-d,.kr-e{margin:9px 0 0;font-size:13px}.kr-e:empty{display:none}.kr-e{font-size:15px}.kr-d a,.kr-e a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:768px){#sra.kr-an{padding-bottom:170px}
+  .kr-a{flex-wrap:wrap;gap:8px 18px}.kr-a b{margin-right:auto}.kr-t{order:3;flex:0 0 100%}.kr-o{display:block;order:4;flex:1}.kr-z,.kr-c{padding:8px 0;font-size:16px}
+  .kr-f,.kr-d{display:none}.auf .kr-f{display:grid;grid-template-columns:1fr;gap:12px}.auf .kr-d{display:block}.auf .kr-o{display:none}.kr-f label{font-size:16px}.kr-k{font-size:16px}.kr-k button,#sra .kr-k .sr-lic{font-size:16px;padding:8px 0}.kr-g{padding:14px}#sra .kr-h{font-size:16px}}
+#sra figure{margin:0;padding-bottom:16px}/* Safari: Spalten oben auf gleicher Höhe */

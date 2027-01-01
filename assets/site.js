@@ -359,7 +359,7 @@ function archive(back){
   function grid(list,title){
     b.innerHTML=(title?'<div class="ar-t"><button type="button">← Topics</button><span>'+esc(title)+' — '+imgs(list.length)+'</span></div>':'')+'<div class="sra-g"></div>';
     if(title)b.querySelector('.ar-t button').onclick=function(){topics();o.scrollTop=pos;};
-    gridInto(b.querySelector('.sra-g'),list);o.scrollTop=0;}
+    gridInto(b.querySelector('.sra-g'),list);krGrid(b.querySelector('.sra-g'),list);o.scrollTop=0;}
   function topics(){mark('th');
     b.innerHTML='<div class="ar-l">'+TH.map(function(t,i){return'<section><button type="button" class="ar-o" data-i="'+i+'"><span>'+esc(t[0])+'</span><em>'+uniq(t).length+'</em></button>'+t[1].map(function(u,j){return'<button type="button" data-i="'+i+'" data-j="'+j+'"><span>'+esc(u[0])+'</span><em>'+u[1].length+'</em></button>';}).join('')+'</section>';}).join('')+'</div><p class="ar-f">An image can belong to more than one topic.</p>';
     b.querySelectorAll('.ar-l button').forEach(function(x){x.onclick=function(){pos=o.scrollTop;var t=TH[x.dataset.i],u=x.dataset.j===undefined?null:t[1][x.dataset.j];grid((u?u[1]:uniq(t)).map(function(i){return ALL[i];}),t[0]+(u?' / '+u[0]:''));};});
@@ -369,6 +369,109 @@ function archive(back){
   o.querySelector('.sra-x').onclick=o._close;o._back=back;
   mark('img');grid(ALL);o.classList.add('on');H.style.overflow='hidden';o.tabIndex=-1;o.focus({preventScroll:true});
 }
+/* Bilder im Archiv mit rotem Wachsmaler einkreisen und zusammen anfragen.
+   Kreis ziehen = ein oder mehrere Bilder, Klick/Tippen = ein Bild, Durchstreichen = wegnehmen. */
+var KR={Z:[],V:[],mail:'',note:'',mal:null};
+try{KR.Z=JSON.parse(sessionStorage.getItem('ljd-kr'))||[];}catch(e){}
+KR.sel=function(){var s=[];KR.Z.forEach(function(z){z.ids.forEach(function(i){if(s.indexOf(i)<0)s.push(i);});});return s;};
+KR.merk=function(){KR.V.push(JSON.stringify(KR.Z));if(KR.V.length>60)KR.V.shift();};
+KR.weg=function(ids){var n=[];KR.Z.forEach(function(z){var r=z.ids.filter(function(i){return ids.indexOf(i)<0;});if(r.length===z.ids.length)n.push(z);else r.forEach(function(i){n.push({ids:[i]});});});KR.Z=n;};
+KR.um=function(id){KR.merk();if(KR.sel().indexOf(id)>=0)KR.weg([id]);else KR.Z.push({ids:[id]});KR.neu();};
+KR.neu=function(){try{sessionStorage.setItem('ljd-kr',JSON.stringify(KR.Z));}catch(e){}if(KR.mal)KR.mal();krBar();};
+KR.zurueck=function(){if(!KR.V.length)return;KR.Z=JSON.parse(KR.V.pop());KR.neu();};
+KR.offen=function(){var o=D.getElementById('sra');return!!(o&&o.classList.contains('on')&&KR.Z.length);};
+function krPfad(p){var r=function(a){return Math.round(a[0]*10)/10+','+Math.round(a[1]*10)/10;};
+  if(p.length<3)return'M'+p.map(r).join('L');var d='M'+r(p[0]);
+  for(var i=1;i<p.length-1;i++)d+='Q'+r(p[i])+' '+r([(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2]);return d+'L'+r(p[p.length-1]);}
+function krStrich(p,s){var xs=p.map(function(q){return q[0];}),ys=p.map(function(q){return q[1];}),x=Math.min.apply(0,xs)-10,y=Math.min.apply(0,ys)-10,d=krPfad(p.map(function(q){return[q[0]-x,q[1]-y];}));
+  s=s||D.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width',Math.max.apply(0,xs)-x+10);s.setAttribute('height',Math.max.apply(0,ys)-y+10);s.style.left=x+'px';s.style.top=y+'px';
+  s.innerHTML='<g filter="url(#wachs)"><path d="'+d+'" stroke-width="7"/><path d="'+d+'" stroke-width="3" opacity=".7" transform="translate(1.5 1)"/></g>';return s;}
+/* von selbst gemalter Kreis um ein Bild, jedes Mal gleich, aber bei jedem Bild anders */
+function krKreis(id){var h=7;String(id).split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0;});function r(){h=(Math.imul(h,1103515245)+12345)>>>0;return h/4294967296;}
+  var p=[],a=-1.9+r()*.6,n=34,sx=.43+r()*.03,sy=.43+r()*.03,v=r()*.06;for(var i=0;i<=n;i++){var t=a+i/n*6.75,f=1+Math.sin(t*2+v*50)*.025+i/n*v;p.push([.5+Math.cos(t)*sx*f,.5+Math.sin(t)*sy*f]);}return p;}
+function krDrin(x,y,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c;}
+function krGrid(g,list){
+  if(!D.getElementById('wachs')){var fs=el('div');fs.innerHTML='<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="wachs" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".8 .5" numOctaves="2" seed="9" result="m"/><feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.5" result="a"/><feComposite in="d" in2="a" operator="in"/></filter></svg>';D.body.appendChild(fs.firstChild);}
+  var w=el('div','kr-w'),lay=el('div','kr-l'),hint=el('p','kr-h',matchMedia('(hover:hover) and (pointer:fine)').matches?'Draw a circle around the images you want, or click them. Strike through to remove.':'Tap the images you want and request them all at once.');
+  g.parentNode.insertBefore(hint,g);g.parentNode.insertBefore(w,g);w.appendChild(g);w.appendChild(lay);
+  var pos={},ims=[];
+  Array.prototype.forEach.call(g.children,function(f,i){var im=f.querySelector('img'),x=list[i];pos[x.id]=i;ims.push(im);im.setAttribute('role','button');im.setAttribute('aria-label','Select '+x.id+', '+S.p[x.p].t);
+    var v=el('button','kr-v','View');v.type='button';v.setAttribute('aria-label','View '+x.id);var r=el('div','kr-k');r.appendChild(v);var l=f.querySelector('.sr-lic');l.setAttribute('aria-label','License '+x.id);r.appendChild(l);f.appendChild(r);});
+  function feld(i){var R=ims[i].getBoundingClientRect(),G=w.getBoundingClientRect();return[R.left-G.left,R.top-G.top,R.width,R.height];}
+  function mal(){
+    if(!w.isConnected)return;lay.textContent='';var F=D.createDocumentFragment(),s=KR.sel();
+    KR.Z.forEach(function(z){
+      var e=pos[z.erst],ok=z.p&&e!=null,b=ok&&feld(e);
+      if(ok)ok=z.ids.every(function(id,k){var i=pos[id];if(i==null)return false;var c=feld(i);return Math.abs((c[0]-b[0])/b[2]-z.rel[k][0])<.04&&Math.abs((c[1]-b[1])/b[2]-z.rel[k][1])<.04;});
+      if(ok)F.appendChild(krStrich(z.p.map(function(q){return[q[0]*b[2]+b[0],q[1]*b[2]+b[1]];})));
+      else z.ids.forEach(function(id){var i=pos[id];if(i==null)return;var c=feld(i);if(c[2])F.appendChild(krStrich(krKreis(id).map(function(q){return[c[0]+q[0]*c[2],c[1]+q[1]*c[3]];})));});});
+    lay.appendChild(F);ims.forEach(function(im,i){im.setAttribute('aria-pressed',s.indexOf(list[i].id)>=0?'true':'false');});}
+  function fertig(p){
+    var len=0,fl=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(function(a,i){var b=p[(i+1)%p.length];if(i<p.length-1)len+=Math.hypot(b[0]-a[0],b[1]-a[1]);fl+=a[0]*b[1]-b[0]*a[1];x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1]);});fl=Math.abs(fl)/2;
+    var inn=[],auf=[];ims.forEach(function(_,i){var f=feld(i);if(f[0]>x1||f[0]+f[2]<x0||f[1]>y1||f[1]+f[3]<y0)return;var n=0;for(var a=1;a<10;a++)for(var b=1;b<10;b++)if(krDrin(f[0]+f[2]*a/10,f[1]+f[3]*b/10,p))n++;if(n>=32)inn.push(i);
+      if(p.some(function(q){return q[0]>f[0]&&q[0]<f[0]+f[2]&&q[1]>f[1]&&q[1]<f[1]+f[3];}))auf.push(i);});
+    var s=KR.sel(),hat=function(i){return s.indexOf(list[i].id)>=0;};
+    if(fl<len*len*.018||!inn.length){var r=auf.filter(hat);if(r.length){KR.merk();KR.weg(r.map(function(i){return list[i].id;}));KR.neu();return;}
+      if(!inn.length){hint.classList.add('an');hint.textContent='The circle missed the image. Draw it a little larger, or just click the image.';return;}}
+    var neu=inn.filter(function(i){return!hat(i);});if(!neu.length)return;
+    var b=feld(neu[0]),rd=function(v){return+v.toFixed(3);};KR.merk();
+    KR.Z.push({ids:neu.map(function(i){return list[i].id;}),erst:list[neu[0]].id,rel:neu.map(function(i){var c=feld(i);return[rd((c[0]-b[0])/b[2]),rd((c[1]-b[1])/b[2])];}),p:p.map(function(q){return[rd((q[0]-b[0])/b[2]),rd((q[1]-b[1])/b[2])];})});KR.neu();}
+  var sperr=0;
+  w.addEventListener('dragstart',function(e){e.preventDefault();});
+  w.addEventListener('pointerdown',function(e){
+    if(e.button||e.pointerType==='touch'||e.target.closest('button'))return;
+    var ort=function(v){var r=w.getBoundingClientRect();return[v.clientX-r.left,v.clientY-r.top];},p=[ort(e)],svg=null,weit=false;
+    function zieh(v){if(v.pointerId!==e.pointerId)return;var q=ort(v),l=p[p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<4)return;p.push(q);if(Math.hypot(q[0]-p[0][0],q[1]-p[0][1])>14)weit=true;if(p.length>2){svg=krStrich(p,svg);if(!svg.parentNode)lay.appendChild(svg);}}
+    function ende(v){if(v.pointerId!==e.pointerId)return;removeEventListener('pointermove',zieh);removeEventListener('pointerup',ende);removeEventListener('pointercancel',ende);if(svg)svg.remove();if(v.type==='pointerup'&&weit&&p.length>3){sperr=Date.now()+80;fertig(p);}}
+    addEventListener('pointermove',zieh);addEventListener('pointerup',ende);addEventListener('pointercancel',ende);});
+  w.addEventListener('click',function(e){
+    var f=e.target.closest('figure');if(Date.now()<sperr){e.stopPropagation();return;}if(!f||e.target.closest('.sr-lic'))return;
+    e.stopPropagation();var i=Array.prototype.indexOf.call(g.children,f);if(e.target.closest('.kr-v')){lightbox(list,i);return;}if(e.target.tagName==='IMG')KR.um(list[i].id);},true);
+  w.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='IMG'){e.preventDefault();e.stopPropagation();KR.um(list[Array.prototype.indexOf.call(ims,e.target)].id);}},true);
+  KR.mal=mal;mal();setTimeout(mal,0);/* beim Öffnen ist das Archiv erst danach sichtbar */krBar();
+}
+var krT;addEventListener('resize',function(){clearTimeout(krT);krT=setTimeout(function(){if(KR.mal)KR.mal();},150);});
+D.addEventListener('keydown',function(e){var o=D.getElementById('sra');if((e.metaKey||e.ctrlKey)&&e.key==='z'&&o&&o.classList.contains('on')&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();KR.zurueck();}});
+/* Leiste unten: Anzahl, kleine Bilder, E-Mail, Zweck, Absenden */
+function krBar(){
+  var o=D.getElementById('sra');if(!o)return;var u=o.querySelector('.kr-u'),s=KR.sel(),by={};ALL.forEach(function(x){by[x.id]=x;});s=s.filter(function(i){return by[i];});
+  if(u&&u.classList.contains('dank')){if(!s.length)return;u.remove();u=null;}
+  if(!u){
+    u=el('form','kr-u','<div class="kr-a"><b aria-live="polite"></b><div class="kr-t"></div><button type="button" class="kr-z">Undo</button><button type="button" class="kr-c">Clear</button><button type="button" class="kr-o">Request images</button></div>'+
+      '<div class="kr-f"><label>Your email<input class="kr-m" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="kr-d"></label><label>What are they for?<input class="kr-n" type="text" placeholder="Publication, date, size …"></label><input class="kr-x" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="kr-g">Request images</button></div>'+
+      '<p class="kr-d" id="kr-d">Your details are only used to answer your request. <a href="/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p><p class="kr-e" role="alert"></p>');
+    u.noValidate=true;o.appendChild(u);var m=u.querySelector('.kr-m'),n=u.querySelector('.kr-n');m.value=KR.mail;n.value=KR.note;
+    m.oninput=function(){KR.mail=m.value;u.querySelector('.kr-e').textContent='';};n.oninput=function(){KR.note=n.value;};
+    u.querySelector('.kr-z').onclick=KR.zurueck;
+    u.querySelector('.kr-c').onclick=function(){KR.merk();KR.Z=[];KR.neu();};
+    u.querySelector('.kr-o').onclick=function(){u.classList.add('auf');m.focus();};
+    u.onsubmit=function(e){e.preventDefault();krSend(u);};}
+  u.classList.toggle('on',!!s.length);o.classList.toggle('kr-an',!!s.length);if(!s.length)u.classList.remove('auf');
+  u.querySelector('b').textContent=imgs(s.length);
+  var t=u.querySelector('.kr-t');t.innerHTML=s.map(function(i){return'<button type="button" data-id="'+esc(i)+'" aria-label="Remove '+esc(i)+'"><img alt="" src="'+esc(by[i].s)+'"></button>';}).join('');t.scrollLeft=t.scrollWidth;
+  t.querySelectorAll('button').forEach(function(b){b.onclick=function(){KR.um(b.dataset.id);};});
+}
+function krSend(u){
+  var by={},F=S.form,m=u.querySelector('.kr-m').value.trim(),n=u.querySelector('.kr-n').value.trim(),err=u.querySelector('.kr-e'),go=u.querySelector('.kr-g');
+  ALL.forEach(function(x){by[x.id]=x;});var s=KR.sel().filter(function(i){return by[i];});
+  if(!MAILRE.test(m)){err.textContent='Please enter your email address.';u.querySelector('.kr-m').focus();return;}
+  var subj='Image request: '+imgs(s.length),kopf='Hello Leon,\n\nI would like to request '+(s.length>1?'these '+s.length+' images':'this image')+':\n',ende='\n\nFor: '+(n||'–')+'\n\nEmail: '+m;
+  var text=kopf+s.map(function(i){var x=by[i];return'• '+i+' – '+S.p[x.p].t+' – '+location.origin+'/'+x.p+'/  ('+x.n+')';}).join('\n')+ende;
+  var mailto='mailto:'+LICENSE_MAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(kopf+s.map(function(i){return'• '+i;}).join('\n')+ende);
+  var test=window.LJD_TEST||(F&&F.t);if(test)window.KR_TEST={subj:subj,text:text,mail:m};
+  function ok(){KR.Z=[];KR.V=[];KR.note='';u.classList.add('dank','on');u.classList.remove('auf');
+    u.innerHTML='<div class="kr-a"><p role="status"><b>Thank you.</b> Your request for '+imgs(s.length)+' has been sent. I will reply to '+esc(m)+'.'+(test?' [Test mode: nothing was sent.]':'')+'</p><button type="button" class="kr-c">Close</button></div>';
+    u.querySelector('.kr-c').onclick=function(){u.remove();D.getElementById('sra').classList.remove('kr-an');};KR.neu();u.querySelector('.kr-c').focus();}
+  if(u.querySelector('.kr-x').value){ok();return;}
+  if(!F&&!test){location.href=mailto;return;}
+  var sperre=function(z){go.disabled=z;go.textContent=z?'Sending …':'Request images';};err.textContent='';sperre(true);
+  if(test){setTimeout(ok,700);return;}
+  var C=new AbortController(),T=setTimeout(function(){C.abort();},20000);
+  fetch(F.u,{method:'POST',signal:C.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:F.k,subject:subj,from_name:'dreischulte.com',email:m,message:text})})
+    .then(function(r){return r.json().catch(function(){return{};}).then(function(j){if(!r.ok||j.success!==true)throw 0;});}).then(function(){clearTimeout(T);ok();})
+    .catch(function(){clearTimeout(T);sperre(false);err.innerHTML='Sending did not work. Please try again or <a href="'+esc(mailto)+'">send it by email</a>.';});
+}
+
 function sraBox(){
   var o=D.getElementById('sra');if(o)return o;
   o=el('div');o.id='sra';D.body.appendChild(o);
@@ -379,7 +482,7 @@ function sraBox(){
 function allView(list,q){
   var o=sraBox();
   o.innerHTML='<div class="sra-h"><span>'+esc(q)+' — '+imgs(list.length)+'</span><button type="button" class="sra-x" aria-label="Close">×</button></div><div class="sra-g"></div>';
-  gridInto(o.querySelector('.sra-g'),list);
+  gridInto(o.querySelector('.sra-g'),list);krGrid(o.querySelector('.sra-g'),list);
   o.querySelector('.sra-x').onclick=o._close;
   o.classList.add('on');H.style.overflow='hidden';o.scrollTop=0;
 }
@@ -490,7 +593,7 @@ function idle(){
   try{if(sessionStorage.getItem('ljd-idle-test')){IDLE_CLOSE=3000;IDLE_SAVER=6000;}}catch(e){}/* nur zum Testen */
   var t1=0,t2=0,ss=null,cur=null,stop=null;
   var IMGS=ALL.filter(function(x){return x.w&&x.h&&!(S.p[x.p]&&S.p[x.p].x);});
-  function busy(){return D.getElementById('fl')||D.querySelector('dialog[open]')||(D.getElementById('lb')&&D.getElementById('lb').classList.contains('on'))||(D.getElementById('licp')&&D.getElementById('licp').classList.contains('on'));}
+  function busy(){return KR.offen()||D.getElementById('fl')||D.querySelector('dialog[open]')||(D.getElementById('lb')&&D.getElementById('lb').classList.contains('on'))||(D.getElementById('licp')&&D.getElementById('licp').classList.contains('on'));}
   function closeAll(){
     if(busy()||ss)return;
     var any=D.querySelectorAll('.acc.open:not(.pi-acc)');
