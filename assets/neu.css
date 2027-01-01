@@ -70,3 +70,8 @@ html.m-nav #home.mnav-panel{display:block}
 @media(max-width:768px){.kon div{padding:0;grid-template-columns:100px 1fr}.kon dt,.kon dd{padding:9px 0}.kon dd a{display:inline-block}}
 .kon div{position:relative}.kon dd a:after{content:"";position:absolute;inset:0}@media(hover:hover){.kon div:hover dt{color:inherit}}
 #info .bio{margin-top:var(--a3)}#info .bio a{text-decoration:underline;text-underline-offset:4px}
+.sc-pic.set{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:8px;align-content:end}
+.sc-pic.set img,.sc:hover .sc-pic.set img{position:static;min-height:0;opacity:1!important}
+@media (min-width:1101px){.sh-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:80px 3vw}}
+@media (min-width:769px){#prod .pg.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-content:start}
+#prod .pg.set figure{margin:0}#prod .pg.set img{max-height:none}}
