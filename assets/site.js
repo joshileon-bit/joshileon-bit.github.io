@@ -90,7 +90,7 @@ function lightbox(list,idx){
   }
   LB.list=list;LB.i=idx;
   LB.go=function(d){LB.i=(LB.i+d+LB.list.length)%LB.list.length;LB.show();};
-  LB.show=function(){var x=LB.list[LB.i],im=LB.querySelector('img');im.src=x.s;var b=new Image();b.onload=function(){if(LB.list[LB.i]===x)im.src=x.l;};b.src=x.l;LB.querySelector('.lb-n').innerHTML=(LB.i+1)+' / '+LB.list.length+(x.id?'<b>'+esc(x.id)+'</b>':'');LB.querySelector('.lb-lic').style.display=x.id?'':'none';};
+  LB.show=function(){var x=LB.list[LB.i],im=LB.querySelector('img');im.src=x.s;var b=new Image();b.onload=function(){if(LB.list[LB.i]===x)im.src=x.l;};b.src=x.l;LB.querySelector('.lb-n').innerHTML=(LB.i+1)+' / '+LB.list.length+(x.id?'<b>'+esc(x.id)+'</b>':'');if(x.id&&!DB.p&&DB.offen()&&S.p[x.p].i.length>1){var se=el('button','lb-se','All '+S.p[x.p].i.length+' images of this series');se.type='button';se.onclick=function(e){e.stopPropagation();dbSerie(x.p);};LB.querySelector('.lb-n').appendChild(se);}LB.querySelector('.lb-lic').style.display=x.id?'':'none';};
   LB.show();LB.classList.add('on');
 }
 
@@ -381,7 +381,7 @@ function dbGruppen(){
   var abc=function(a,b){return a.localeCompare(b,'de');};
   DBG=[['Section',liste(nach(function(p){return dbArt(p.s);}),abc)]];
   var th=[],eig=[];(S.th||[]).forEach(function(t){
-    if(/^(People|Places|Picture type)$/.test(t[0])){eig.push([t[0],t[1].map(function(u){return[u[0],menge(u[1])];})]);return;}
+    if(/^(People|Places|Picture type)$/.test(t[0])){var ei=t[1].map(function(u){return[u[0],menge(u[1])];});if(t[0]==='Picture type'&&S.p.diary){var di={};ALL.forEach(function(x,i){if(x.p==='diary')di[i]=1;});ei.push(['Diary',di]);}eig.push([t[0],ei]);return;}
     var alle={},un=t[1].map(function(u){u[1].forEach(function(i){alle[i]=1;});return[u[0],menge(u[1])];});th.push([t[0],alle,un]);});
   if(th.length)DBG.push(['Topic',th]);
   eig.sort(function(a,b){var r=['Picture type','Places','People'];return r.indexOf(a[0])-r.indexOf(b[0]);});DBG=DBG.concat(eig);
@@ -394,10 +394,10 @@ function dbMenge(g,w){var r=null;dbGruppen().forEach(function(G){if(G[0]===g)G[1
 function dbTreffer(ohne){
   var ms=[];Object.keys(DB.f).forEach(function(g){if(g!==ohne){var m=dbMenge(g,DB.f[g]);if(m)ms.push(m);}});
   var su=null;if(DB.q.trim()){su={};var p=new Map();ALL.forEach(function(x,i){p.set(x,i);});find(DB.q).forEach(function(x){su[p.get(x)]=1;});}
-  var r=[];for(var i=0;i<ALL.length;i++){if(su&&!su[i])continue;if(ms.every(function(m){return m[i];}))r.push(i);}return r;
+  var r=[];for(var i=0;i<ALL.length;i++){if(DB.p&&ALL[i].p!==DB.p)continue;if(su&&!su[i])continue;if(ms.every(function(m){return m[i];}))r.push(i);}return r;
 }
 function archive(back,q){
-  var o=sraBox();if(back)o._back=back;if(q!=null){DB.q=q;DB.f={};}
+  var o=sraBox();if(back)o._back=back;if(DB.vor)DB.v=DB.vor.v;DB.p=DB.vor=null;if(q!=null){DB.q=q;DB.f={};}
   o.classList.add('db');
   o.innerHTML='<header class="db-h"><h2>Archive</h2><input class="db-q" type="search" placeholder="Search images" aria-label="Search images" autocomplete="off" spellcheck="false"><div class="db-v" role="group" aria-label="View"><button type="button" data-v="grid">Grid</button><button type="button" data-v="list">List</button></div><button type="button" class="db-x">Close</button></header>'+
     '<div class="db-m"><nav class="db-s" id="db-s" aria-label="Filter"></nav><main class="db-r"><div class="db-i"><span class="db-n" aria-live="polite"></span><span class="db-c"></span><button type="button" class="db-fk" aria-expanded="false" aria-controls="db-s">Filter</button></div><div class="db-g"></div></main></div>';
@@ -410,6 +410,10 @@ function archive(back,q){
   o.classList.remove('db-auf');o.classList.add('on');H.style.overflow='hidden';dbZeig();
   if(q!=null){inp.focus({preventScroll:true});inp.setSelectionRange(q.length,q.length);}else{o.tabIndex=-1;o.focus({preventScroll:true});}
 }
+/* alle Bilder einer Serie im Archiv; vor = Suche und Filter davor, damit man zurück kann */
+function dbSerie(s){if(LB)LB.classList.remove('on');DB.vor={q:DB.q,f:DB.f,v:DB.v,y:D.getElementById('sra').scrollTop,da:DB.da};DB.q='';DB.f={};DB.v='grid';DB.p=s;D.querySelector('#sra .db-q').value='';dbZeig();var c=D.querySelector('#sra .db-zu');if(c)c.focus({preventScroll:true});}
+function dbZurueck(){var v=DB.vor;DB.p=DB.vor=null;if(v){DB.q=v.q;DB.f=v.f;DB.v=v.v;DB.da=v.da;}var o=D.getElementById('sra');o.querySelector('.db-q').value=DB.q;dbZeig(1);o.scrollTop=v?v.y:0;}
+function dbLink(x){var n=S.p[x.p].i.length;return DB.p||n<2?'':'<button type="button" class="db-ser" data-p="'+esc(x.p)+'" aria-label="View all '+n+' images of '+esc(S.p[x.p].t)+'">All '+n+' images</button>';}
 function dbFilter(g,w){if(w==null||DB.f[g]===w)delete DB.f[g];else DB.f[g]=w;dbZeig();}
 function dbZeig(bleib){
   var o=D.getElementById('sra'),r=dbTreffer(),list=DB.list=r.map(function(i){return ALL[i];});
@@ -427,8 +431,8 @@ function dbZeig(bleib){
   /* oben: Anzahl und aktive Filter */
   o.querySelector('.db-n').textContent=imgs(list.length);
   var c=o.querySelector('.db-c'),fs=Object.keys(DB.f);
-  c.innerHTML=(DB.q.trim()?'<button type="button" data-q="1" aria-label="Remove search">“'+esc(DB.q.trim())+'” ×</button>':'')+fs.map(function(g){return'<button type="button" data-g="'+esc(g)+'" aria-label="Remove filter '+esc(DB.f[g])+'">'+esc(DB.f[g].split(' / ').pop())+' ×</button>';}).join('')+(fs.length+(DB.q.trim()?1:0)>1?'<button type="button" class="db-al">Clear all</button>':'');
-  c.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.dataset.g){dbFilter(b.dataset.g);return;}DB.q='';o.querySelector('.db-q').value='';if(!b.dataset.q)DB.f={};dbZeig();};});
+  c.innerHTML=(DB.p?'<button type="button" class="db-zu" aria-label="Remove series '+esc(S.p[DB.p].t)+'">'+esc(dbTitel(S.p[DB.p].t)[0])+' ×</button>'+(DB.vor&&(DB.vor.q.trim()||Object.keys(DB.vor.f).length)?'<button type="button" class="db-zu db-zr">← Back to results</button>':''):'')+(DB.q.trim()?'<button type="button" data-q="1" aria-label="Remove search">“'+esc(DB.q.trim())+'” ×</button>':'')+fs.map(function(g){return'<button type="button" data-g="'+esc(g)+'" aria-label="Remove filter '+esc(DB.f[g])+'">'+esc(DB.f[g].split(' / ').pop())+' ×</button>';}).join('')+(fs.length+(DB.q.trim()?1:0)>1?'<button type="button" class="db-al">Clear all</button>':'');
+  c.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(b.classList.contains('db-zu')){dbZurueck();return;}if(b.dataset.g){dbFilter(b.dataset.g);return;}DB.q='';o.querySelector('.db-q').value='';if(!b.dataset.q)DB.f={};dbZeig();};});
   o.querySelectorAll('.db-v button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===DB.v);});
   /* rechts: Bilder */
   var g=o.querySelector('.db-g');g.className='db-g '+DB.v;
@@ -436,14 +440,14 @@ function dbZeig(bleib){
   function bild(x,i){var t=S.p[x.p].t;return'<button type="button" class="db-b" data-i="'+i+'" aria-label="View '+esc(x.id+', '+t)+'"><img decoding="async"'+(i<10?' fetchpriority="high"':'')+' src="'+esc(x.s)+'" width="'+x.w+'" height="'+x.h+'" alt=""></button>';}
   /* immer nur eine Portion aufbauen; beim Scrollen kommt die nächste, lange bevor man unten ist */
   function zeile(x,i){var p=S.p[x.p],t=dbTitel(p.t);
-    return'<article class="db-e" data-id="'+esc(x.id)+'">'+wahl(x)+bild(x,i)+'<p class="db-t">'+esc(t[0])+(t[1]?' <span>'+esc(t[1])+'</span>':'')+'</p><p class="db-p">'+esc(p.m?dbMed(p.m):'Personal project')+'</p><p class="db-y">'+esc(dbJahr(p.y))+'</p><button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></article>';}
+    return'<article class="db-e" data-id="'+esc(x.id)+'">'+wahl(x)+bild(x,i)+'<p class="db-t">'+esc(t[0])+(t[1]?' <span>'+esc(t[1])+'</span>':'')+dbLink(x)+'</p><p class="db-p">'+esc(p.m?dbMed(p.m):'Personal project')+'</p><p class="db-y">'+esc(dbJahr(p.y))+'</p><button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></article>';}
   function kachel(x,i){var p=S.p[x.p];
-    return'<article data-id="'+esc(x.id)+'">'+bild(x,i)+'<div class="db-u">'+wahl(x)+'<button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></div><p class="db-t">'+esc(dbTitel(p.t)[0])+'</p><p class="db-p">'+esc((p.m?dbMed(p.m)+', ':'')+dbJahr(p.y))+'</p></article>';}
+    return'<article data-id="'+esc(x.id)+'">'+bild(x,i)+'<div class="db-u">'+wahl(x)+'<button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></div><p class="db-t">'+esc(dbTitel(p.t)[0])+'</p><p class="db-p">'+esc((p.m?dbMed(p.m)+', ':'')+dbJahr(p.y))+'</p>'+dbLink(x)+'</article>';}
   var da=0;function mehr(n){var h='',e=Math.min(list.length,da+n);for(;da<e;da++)h+=(DB.v==='list'?zeile:kachel)(list[da],da);g.insertAdjacentHTML('beforeend',h);DB.da=da;}
   g.innerHTML=!list.length?'<p class="db-0">No images found. Try another word or remove a filter.</p>':DB.v==='list'?'<div class="db-e db-k" aria-hidden="true"><span>No.</span><span></span><span>Title</span><span>Publication</span><span>Year</span><span></span></div>':'';
   mehr(bleib?Math.max(40,DB.da||0):40);
   o.onscroll=function(){if(da<list.length&&o.scrollTop+o.clientHeight>o.scrollHeight-2400){mehr(40);dbHaken();}};
-  g.onclick=function(e){var b=e.target.closest('.db-b'),l=e.target.closest('.db-l');if(b)lightbox(DB.list,+b.dataset.i);else if(l)licensePanel([DB.list[+l.dataset.i]]);};
+  g.onclick=function(e){var q=e.target.closest('.db-ser');if(q){dbSerie(q.dataset.p);return;}var b=e.target.closest('.db-b'),l=e.target.closest('.db-l');if(b)lightbox(DB.list,+b.dataset.i);else if(l)licensePanel([DB.list[+l.dataset.i]]);};
   g.onchange=function(e){var id=e.target.dataset.id;if(id)dbWahl(id,e.target.checked);};
   if(!bleib)o.scrollTop=0;dbBar();
 }
