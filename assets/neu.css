@@ -175,7 +175,7 @@ body.raster #pj .bi,body.raster #pj .bi.bu{display:flex!important;flex-wrap:wrap
 body.raster #pj .bi::after{content:'';flex:1000 0 0}
 body.raster #pj .bi figure{flex:var(--v,1.5) 1 calc(var(--rh)*var(--v,1.5));margin:0;width:auto;height:auto;min-width:0;max-width:calc(var(--rh)*var(--v,1.5)*1.7);scroll-margin-top:calc(var(--top) + 52px)}
 body.raster #pj .bi figure>img{width:100%;height:auto;max-width:none;display:block}body.raster #pj .bi .lz{display:none}
-@media(max-width:768px){#pj .bar{order:2;padding:0 var(--pad)}#pj .bar .bl,#pj .bar .br,#pj .bp{display:none}#pj .bar .alle{margin-left:auto;font-size:17px;min-height:44px}
+@media(max-width:768px){#pj .bar{order:2;padding:0 var(--pad)}#pj .bp{display:none}#pj .bar .bz{min-width:4.7em}#pj .bi figure{position:relative}#pj .vb{position:absolute;right:0;bottom:0;font-size:16px;line-height:1.2;min-height:44px;padding:10px var(--pad) 12px}body.raster #pj .vb{display:none}#lb .lb-p,#lb .lb-q{width:50%}#pj .bar .alle{margin-left:auto;font-size:17px;min-height:44px}
 #pj .bi{gap:0;align-items:flex-start;overflow-y:hidden;scroll-snap-type:x mandatory}#pj .bi figure{width:100vw;scroll-snap-stop:always}#pj .bar,#pj .tx>:is(.tab,.txt){position:relative;z-index:1}
 #pj .bi:not(.bu) figure>img{display:block;width:min(100vw,calc(80vh*var(--v,1.5)));height:auto;aspect-ratio:var(--v,1.5);margin:0 auto}
 /* Raster am Handy: drei gleiche Spalten, jedes Bild ganz */
@@ -184,10 +184,12 @@ html body.raster #pj .bi figure{width:auto;max-width:none;aspect-ratio:1;display
 /* Archiv am Handy: drei Spalten, unter dem Bild nur die Nummer; License und Serie stehen in der Großansicht und in der Liste */
 @media(max-width:768px){#sra.db .db-g.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}#sra.db .grid :is(.db-t,.db-p,.db-l,.db-al){display:none}#sra.db .grid article>:not(.db-b):not(.db-u){display:none}#sra.db .grid .db-u{border:0;margin:0;box-shadow:none}#sra.db .grid .db-w{font-size:13px;gap:5px;letter-spacing:-.01em}#sra.db .grid .db-w input{width:15px;height:15px}#sra.db .db-m{padding-left:6px;padding-right:6px}#sra.db .db-i{padding-left:calc(var(--pad) - 6px);padding-right:calc(var(--pad) - 6px)}
 /* Übersichten am Handy: ein großes Bild randlos ganz oben, es wechselt mit der Zeile; Zeilen blenden aus, bevor sie darunter rutschen */
-html{--ub:min(100vw,52vh)}@supports(height:1svh){html{--ub:min(100vw,52svh)}}
-#liste{display:flex;flex-direction:column;padding-top:0}.geteilt{display:contents}.geteilt #hvb{display:block;order:-1;position:sticky;top:0;z-index:3;width:100%;height:var(--ub);flex:none;padding:0;margin:0;background:#1b1b19;overflow:hidden}#hvb img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center}#hvb::after{content:'';position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0))}
-#liste h1,.rows a{transition:opacity .15s}#liste .unter{opacity:0;pointer-events:none}html.ueb{scroll-snap-type:y proximity;scroll-padding-top:var(--ub)}#liste h1,#liste .rows>*{scroll-snap-align:start}.rows a.on{background:var(--fg);color:var(--bg)}.rows a.on .g{color:inherit}
-html.ueb:not(.mnav-open) #top{background:none;--fg:#fff;--w:255,255,255;--gr:#fff;color:#fff;z-index:50}html.ueb:not(.mnav-open) #top :is(a,button){color:#fff}html.ueb:not(.mnav-open) #mstar{color:#fff!important;mix-blend-mode:normal!important}}
+html{--ub:min(125vw,72vh)}@supports(height:1svh){html{--ub:min(125vw,72svh)}}
+/* Feld so hoch wie ein Hochformat: Hochformate füllen es ganz, Querformate sitzen unten an der Liste, darüber steht die Überschrift */
+#liste{display:flex;flex-direction:column;padding-top:0}.geteilt{display:contents}.geteilt #hvb{display:flex;align-items:flex-end;justify-content:center;order:-1;position:sticky;top:0;z-index:3;width:100%;height:var(--ub);flex:none;padding:0;margin:0;background:var(--bg);overflow:hidden}#hvb img{display:block;width:100%;height:100%!important;max-width:none;max-height:none;object-fit:contain;object-position:center bottom}html.hoch #hvb::after{content:'';position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0))}
+#liste h1{position:fixed;z-index:4;left:var(--pad);top:64px;margin:0;padding:0}html.hoch #liste h1{opacity:0}
+#liste h1,.rows a{transition:opacity .15s}#liste .unter{opacity:0;pointer-events:none}html.ueb{scroll-snap-type:y proximity;scroll-padding-top:var(--ub)}#liste .rows>*{scroll-snap-align:start}.rows a.on{background:var(--fg);color:var(--bg)}.rows a.on .g{color:inherit}
+html.hoch:not(.mnav-open) #top{background:none;--fg:#fff;--w:255,255,255;--gr:#fff;color:#fff;z-index:50}html.hoch:not(.mnav-open) #top :is(a,button){color:#fff}html.hoch:not(.mnav-open) #mstar{color:#fff!important;mix-blend-mode:normal!important}}
 
 /* Archiv: alle Bilder einer Serie */
 .db-ser{display:block;font-size:14px;color:var(--gr);padding:3px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.db-ser:hover{color:var(--fg)}.db-zr{color:var(--gr)}
@@ -196,3 +198,9 @@ html.ueb:not(.mnav-open) #top{background:none;--fg:#fff;--w:255,255,255;--gr:#ff
 
 .ipo{display:none}@media(max-width:768px){#info{padding-top:var(--top)}#info .ipo{display:flex;align-items:flex-end;width:100vw;margin:0 calc(var(--pad)*-1) var(--a4);aspect-ratio:4/5;background:#e4e4e1;color:#555;font-size:16px;line-height:1.25}#info .ipo img{width:100%;height:100%;object-fit:cover}#info .ipo span{padding:var(--pad)}}
 html.mausi :focus-visible:not(input,textarea,select){outline:none!important}
+
+/* kein Vergrößern beim Drüberfahren: sonst bleibt nach dem Klick ein leerer Rahmen stehen */
+#zbild{display:flex;align-items:center;gap:9px;flex:none;pointer-events:auto;margin:0 auto 0 18px;font-size:16px;line-height:1.2;color:inherit}#zbild img{display:block;height:40px;width:auto}#zbild::after{content:'Slideshow'}#zbild:hover::after{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:768px){#zbild{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 6px);height:44px;right:52px;margin:0;gap:6px;font-size:14px}#zbild img{height:32px}#zbild::after{content:'Slides'}}@media(max-width:359px),(min-width:769px) and (max-width:979px){#zbild img{display:none}}
+@media(max-width:768px){html.mnav-open #zbild{display:none!important}#name{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}html.m-nav:not(.mnav-open):not(.buhne) #top{position:fixed;height:56px;padding:0 var(--pad);align-items:center}html.m-nav:not(.mnav-open):not(.buhne):not(.ueb) #top{background:var(--bg)}}
+#tick{display:none}body:has(#info) #tick{display:block}#foot .cr{color:var(--gr,#666)}#foot:has(.cr){flex-wrap:wrap}.s1 #foot{padding:var(--a4) 0}
