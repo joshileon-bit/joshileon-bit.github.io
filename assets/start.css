@@ -239,7 +239,7 @@ body{--film:transparent;--rand:var(--fg)}
 #st .ca{text-wrap:pretty}#st .ca2{line-height:1.5;color:var(--gr);margin-bottom:var(--a4)}#st .ca{margin-bottom:10px}#st .ca2.kl{display:none}
 #st .kc{justify-self:stretch}
 #st .wahl .wt{line-height:30px;margin-right:4px}
-@media(max-width:768px){#st .kc{align-self:stretch}#st .ca2{display:none}#st .ca2.kl{display:block;font-size:18px;margin:var(--a4) 0 0}#st .ich .ca{font-size:18px}#st .wahl .wt{flex-basis:100%;font-size:16px}}
+@media(max-width:768px){#st .kc{align-self:stretch}#st .ca2{display:none}#st .ca2.kl{display:block;font-size:18px;margin:var(--a4) 0 0}#st .ich .ca{font-size:clamp(13.5px,4.5vw,18px)}#st .wahl .wt{flex-basis:100%;font-size:16px}}
 
 /* Filmstreifen: so hoch, dass auch ein Querformat ganz hineinpasst und das nächste Bild zu sehen ist */
 body{--f1:min(var(--fh),calc((100vw - var(--pad)*2 - var(--a4)*2)*.49*.6 + 30px))}
