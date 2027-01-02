@@ -547,7 +547,7 @@ function mobileNav(){
   H.classList.add('m-nav');
   var b=el('button','','<span class="st"><span></span><span></span><span></span></span>');b.id='mstar';b.setAttribute('aria-label','Menü');D.body.appendChild(b);
   var home=el('nav','mnav-panel');home.id='home';home.setAttribute('aria-label','Menu');
-  home.innerHTML='<ul class="mn">'+[['Info','/info/'],['Commissions','/commissions/'],['Projects','/projects/'],['Books','/books/'],['Diary','/diary/'],['Portfolio','/portfolio/']].map(function(l){return'<li><a href="'+l[1]+'"'+(location.pathname===l[1]?' aria-current="page"':'')+'>'+l[0]+'</a></li>';}).join('')+'</ul><p class="mn2"><a href="mailto:'+LICENSE_MAIL+'">Mail</a> <a href="tel:+4917631620684">Call</a> <a href="https://www.instagram.com/leondreischulte/" target="_blank" rel="noopener">Instagram</a> <a href="/imprint/">Imprint</a> <a href="/privacy-policy/">Privacy policy</a></p>';
+  home.innerHTML='<ul class="mn">'+[['Info','/info/'],['Commissions','/commissions/'],['Projects','/projects/'],['Books','/books/'],['Diary','/diary/']].map(function(l){return'<li><a href="'+l[1]+'"'+(location.pathname===l[1]?' aria-current="page"':'')+'>'+l[0]+'</a></li>';}).join('')+'</ul><p class="mn2"><a href="mailto:'+LICENSE_MAIL+'">Mail</a> <a href="tel:+4917631620684">Call</a> <a href="https://www.instagram.com/leondreischulte/" target="_blank" rel="noopener">Instagram</a> <a href="/imprint/">Imprint</a> <a href="/privacy-policy/">Privacy policy</a></p>';
   D.body.appendChild(home);
   function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o)home.scrollTop=0;}
   b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
@@ -735,7 +735,7 @@ function page(){
   liste();
   projekt();
   shop();
-  if(window.LJDSTART)window.LJDSTART({archiv:function(f,b){DB.q='';DB.f=f;archive(b);},lizenz:licensePanel,frage:askPanel});
+  if(window.LJDSTART)window.LJDSTART({suche:function(q,b){archive(b,q);},archiv:function(f,b){DB.q='';DB.f=f;archive(b);},lizenz:licensePanel,frage:askPanel});
   idle();
   kontrast();
 }
