@@ -215,3 +215,173 @@ window.RECHTS=[
 //  {a:"Titel",b:"Unterzeile",q:"Video, 2027",x:"Kurzer Text.",v:"videos/datei.mp4",p:"videos/standbild.jpg"},
 window.VIDEOS=[
 ];
+
+// Themen wie im Archiv (automatisch aus _themen.txt)
+window.THEMEN=[
+ {
+  "k": "politics",
+  "t": "Politics",
+  "b": "Far right, democracy, protest and defence",
+  "n": 183,
+  "i": [
+   "anti-afd-demonstration/DieZeit_AntiAfD_Demonstration_Magdeburg_2026_regenbogen-rainbow-kostuem-costume-figur-figure-pride_03.jpg",
+   "marc-luca-reiser-19-verpflichtet-sich-17-jahre-der-bundeswehr/taz_Bundeswehr_MarcLucaReiser_2026_portrait-soldat-soldier-barett-beret-nahaufnahme-close-up-bundeswehr-army_14.jpg",
+   "meissen-deutschland-anstieg-rechtsmotivierter-straftaten/ZeitOnline_Meissen_RechteStraftaten_2025_aufkleber-sticker-symbol-hand-laterne-lamppost-detail_05.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_portrait-mann-man-senior-balkon-balcony-gelaender-railing_01.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_besucherzentrum-visitor-center-gruppe-group-sitzen-sitting-bundestag_44.jpg",
+   "afd-in-bitterfeld-wolfen-hier-sehen-sie-wie-man-eine-liberale-demokrat/DerSpiegel_Bitterfeld-Wolfen_AfD_SachsenAnhalt_2025_flaggen-flags-deutschland-germany-europa-europe-buero-office_04.jpg",
+   "anti-afd-demonstration/DieZeit_AntiAfD_Demonstration_Magdeburg_2026_hauptbahnhof-main-station-banner-transparent-demonstration-protest_06.jpg",
+   "afd-in-bitterfeld-wolfen-hier-sehen-sie-wie-man-eine-liberale-demokrat/DerSpiegel_Bitterfeld-Wolfen_AfD_SachsenAnhalt_2025_rathaus-town-hall-sitzungssaal-meeting-room-fenster-window-silhouette_01.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_mann-man-meeting-besprechung-konferenzraum-conference-room_18.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_europaflagge-eu-flag-platz-square-regierungsviertel-government-district-berlin_26.jpg",
+   "marc-luca-reiser-19-verpflichtet-sich-17-jahre-der-bundeswehr/taz_Bundeswehr_MarcLucaReiser_2026_namensschild-name-tag-flecktarn-camouflage-detail_24.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_mann-man-diskussion-discussion-lobbycontrol-tisch-table_29.jpg",
+   "anti-afd-demonstration/DieZeit_AntiAfD_Demonstration_Magdeburg_2026_buehne-stage-kundgebung-rally-platz-square-flaggen-flags_01.jpg"
+  ]
+ },
+ {
+  "k": "society",
+  "t": "Society",
+  "b": "Eastern Germany, migration, youth and ageing",
+  "n": 260,
+  "i": [
+   "kochgruppe-azadi-in-der-passage-13/DieZeit_KochgruppeAzadi_Passage13_2026_buehne-stage-publikum-audience-fest-celebration-jubilaeum-anniversary_09.jpg",
+   "heidebad-halle-um-welche-menschen-geht-es-ihm-denn-genau/ZEITmagazin_Heidebad_Halle_Badesee_2026_portrait-jugendlicher-teenager-wald-forest-schatten-shade_87.jpg",
+   "durch-die-nacht-wie-ein-freundeskreis-in-erfurt-feiern-geht/Fluter_DurchDieNacht_Freundeskreis_Erfurt_2026_freunde-friends-fluss-river-baden-bathing-sommer-summer_05.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_portrait-mann-man-senior-hoersaal-lecture-hall-stuehle-chairs_08.jpg",
+   "kochgruppe-azadi-in-der-passage-13/DieZeit_KochgruppeAzadi_Passage13_2026_buffet-frau-woman-20-ballon-balloon-fest-celebration_12.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_zug-train-jugendliche-teenagers-tisch-table-reise-journey_04.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_portrait-seniorin-elderly-woman-blick-gaze-fenster-window_05.jpg",
+   "heidebad-halle-um-welche-menschen-geht-es-ihm-denn-genau/ZEITmagazin_Heidebad_Halle_Badesee_2026_portrait-jugendliche-teenagers-paar-pair-wald-forest_89.jpg",
+   "loveletter-der-kupplerkoenig-von-sachsen/DerSpiegel_Loveletter_Kupplerkoenig_Sachsen_2025_essen-food-schnitzel-teller-plate-blitz-flash_15.jpg",
+   "heidebad-halle-um-welche-menschen-geht-es-ihm-denn-genau/ZEITmagazin_Heidebad_Halle_Badesee_2026_badesee-swimming-lake-badegaeste-bathers-strand-beach-sommer-summer_95.jpg",
+   "gerd-lehmann-hausbesuch/taz_Hausbesuch_GerdLehmann_2026_hof-courtyard-fotos-photographs-ausstellung-exhibition-haus-house_12.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_bahnsteig-platform-ice-zug-train-frauen-women-gespraech-conversation_16.jpg",
+   "anna-ehrenstein-kommt-die-chaya-im-beamten-drag-und-macht-noch-mehr-ac/DieZeit_ImOsten_AnnaEhrenstein_HGB_Leipzig_2025_portrait-frau-woman-nahaufnahme-close-up-tattoo_17.jpg"
+  ]
+ },
+ {
+  "k": "history-and-remembrance",
+  "t": "History and remembrance",
+  "b": "Nazi era, Holocaust, GDR and Stasi",
+  "n": 36,
+  "i": [
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_gedenkstaette-memorial-site-gefaengnis-prison-hof-yard-gruppe-group-stasi_35.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_holocaust-mahnmal-memorial-stelen-stelae-berlin_19.jpg",
+   "die-nazi-alarmanlage-rechtsextreme-geschichtsmythen/NaziAlarmanlage_Geschichtsmythen_Rechtsextremismus_2024_gedenktafel-memorial-plaque-namen-names-krieg-war-1945_06.jpg",
+   "partys-in-buchenwald-dieser-prinz-vermietet-ein-kz-aussenlager-an-rech/taz_Buchenwald_KZ-Aussenlager_Leipzig_RechteRocker_2026_flur-corridor-dunkel-dark-licht-light-verfallen-derelict_15.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_gefaengnis-prison-zellentuer-cell-door-frau-woman-stasi_38.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_holocaust-mahnmal-memorial-stelen-stelae-besucher-visitors-berlin_20.jpg",
+   "die-nazi-alarmanlage-rechtsextreme-geschichtsmythen/NaziAlarmanlage_Geschichtsmythen_Rechtsextremismus_2024_turm-tower-aussichtsturm-lookout-tower-stein-stone_01.jpg",
+   "partys-in-buchenwald-dieser-prinz-vermietet-ein-kz-aussenlager-an-rech/taz_Buchenwald_KZ-Aussenlager_Leipzig_RechteRocker_2026_tuer-door-schilder-signs-ddr-gdr-feuerloescher-extinguisher-werkstatt-workshop_13.jpg",
+   "partys-in-buchenwald-dieser-prinz-vermietet-ein-kz-aussenlager-an-rech/taz_Buchenwald_KZ-Aussenlager_Leipzig_RechteRocker_2026_boden-floor-riss-crack-beton-concrete-detail_05.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_gefaengnis-prison-gebaeude-building-hof-yard-busch-bush-stasi_39.jpg",
+   "partys-in-buchenwald-dieser-prinz-vermietet-ein-kz-aussenlager-an-rech/taz_Buchenwald_KZ-Aussenlager_Leipzig_RechteRocker_2026_eingang-entrance-backstein-brick-tuer-door-rampe-ramp_03.jpg",
+   "partys-in-buchenwald-dieser-prinz-vermietet-ein-kz-aussenlager-an-rech/taz_Buchenwald_KZ-Aussenlager_Leipzig_RechteRocker_2026_tuer-door-privat-private-adler-eagle-symbol_16.jpg"
+  ]
+ },
+ {
+  "k": "health",
+  "t": "Health",
+  "b": "ME/CFS, sleep and care",
+  "n": 49,
+  "i": [
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_portrait-frau-woman-augen-geschlossen-eyes-closed-pullover-sweater_02.jpg",
+   "me-cfs-patientin-wenn-ich-im-dunkeln-liege-ueberkommt-mich-oft-die-wut/DerSpiegel_LongCovid_MECFS_Natascha_2025_frau-woman-bett-bed-ffp2-maske-mask-handy-phone_20.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_portrait-frau-woman-rollstuhl-wheelchair-strickjacke-cardigan_13.jpg",
+   "me-cfs-patientin-wenn-ich-im-dunkeln-liege-ueberkommt-mich-oft-die-wut/DerSpiegel_LongCovid_MECFS_Natascha_2025_ffp2-masken-masks-wand-wall-haken-hooks_25.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_portrait-person-arme-arms-gesicht-verdeckt-face-covered-garten-garden_01.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_portrait-mann-man-bart-beard-glatze-bald-head-blick-gaze_20.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_mann-man-bett-bed-schlafmaske-sleep-mask-ruhe-rest_08.jpg",
+   "me-cfs-patientin-wenn-ich-im-dunkeln-liege-ueberkommt-mich-oft-die-wut/DerSpiegel_LongCovid_MECFS_Natascha_2025_medikamente-medication-pillendose-pill-box-nachttisch-bedside-table_32.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_portrait-seniorin-elderly-woman-blick-gaze-fenster-window_05.jpg",
+   "me-cfs-patientin-wenn-ich-im-dunkeln-liege-ueberkommt-mich-oft-die-wut/DerSpiegel_LongCovid_MECFS_Natascha_2025_frau-woman-bett-bed-schlafmaske-sleep-mask-kopfhoerer-headphones_27.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_regal-shelf-medikamente-medication-buecher-books_10.jpg",
+   "forgotten-in-the-dark/ForgottenInTheDark_MECFS_Isolation_2025_mann-man-sessel-armchair-buecherregal-bookshelf-ruhe-rest_18.jpg",
+   "me-cfs-patientin-wenn-ich-im-dunkeln-liege-ueberkommt-mich-oft-die-wut/DerSpiegel_LongCovid_MECFS_Natascha_2025_blumen-flowers-vase-buecher-books-rotlicht-red-light_19.jpg"
+  ]
+ },
+ {
+  "k": "economy",
+  "t": "Economy",
+  "b": "Business, money and work",
+  "n": 69,
+  "i": [
+   "christoph-groener/ManagerMagazin_ChristophGroener_Portrait_2024_portrait-mann-man-anzug-suit-fenster-window-buero-office_02.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_hoersaal-lecture-hall-stuehle-chairs-reihen-rows_07.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_portrait-mann-man-senior-brille-glasses-nahaufnahme-close-up_04.jpg",
+   "christoph-groener/ManagerMagazin_ChristophGroener_Portrait_2024_portrait-mann-man-anzug-suit-tuer-door-ganzkoerper-full-body_05.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_meeting-besprechung-frau-woman-tisch-table-buero-office_15.jpg",
+   "christoph-groener/ManagerMagazin_ChristophGroener_Portrait_2024_mann-man-anzug-suit-konferenzraum-meeting-room-gespraech-conversation_04.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_portrait-mann-man-konferenzraum-conference-room-tisch-table_19.jpg",
+   "christoph-groener/ManagerMagazin_ChristophGroener_Portrait_2024_portrait-mann-man-anzug-suit-aufzug-elevator-schwarzweiss-black-white_01.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_mann-man-diskussion-discussion-lobbycontrol-tisch-table_29.jpg",
+   "hanka-rackwitz-von-der-dschungelcamp-gage-habe-ich-mir-eine-waschmasch/ZeitOnline_HankaRackwitz_2025_portrait-frau-woman-fenster-window-lampe-lamp-sitzen-sitting_16.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_zeitung-newspaper-dokumente-documents-tisch-table_11.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_portrait-mann-man-senior-tisch-table-arme-verschraenkt-arms-crossed_28.jpg"
+  ]
+ },
+ {
+  "k": "culture",
+  "t": "Culture",
+  "b": "Nightlife, music, art and internet",
+  "n": 179,
+  "i": [
+   "clubkultur-in-ostdeutschland-mehr-slay-style-im-erzgebirge/DieZeit_Thermalrave_Perelmusic_Erzgebirge_2025_lego-bausteine-bricks-liegen-lying-portrait-blitz-flash_01.jpg",
+   "anna-ehrenstein-kommt-die-chaya-im-beamten-drag-und-macht-noch-mehr-ac/DieZeit_ImOsten_AnnaEhrenstein_HGB_Leipzig_2025_portrait-frau-woman-nahaufnahme-close-up-tattoo_17.jpg",
+   "breakfast-with-dj-s/Breakfast-with-DJs-_Food_Techno_Berlin_Fun-1.jpg",
+   "clubkultur-in-ostdeutschland-mehr-slay-style-im-erzgebirge/DieZeit_Thermalrave_Perelmusic_Erzgebirge_2025_dj-rave-schwimmbecken-pool-publikum-crowd-nebel-fog_03.jpg",
+   "gerd-lehmann-hausbesuch/taz_Hausbesuch_GerdLehmann_2026_mann-man-senior-schreibtisch-desk-fotograf-photographer-atelier-studio_02.jpg",
+   "nils-keppel-die-platzangst-hat-sich-aufgeloest-als-ich-nach-leipzig-ge/BerlinerZeitung_NilsKeppel_2025_portrait-mann-man-lederjacke-leather-jacket-schnee-snow-winter_02.jpg",
+   "sveamaus-memes-sind-ein-safe-space/ZeitCampus_Sveamaus_Memes_2023_portrait-frau-woman-brille-glasses-laecheln-smiling_10.jpg",
+   "kochgruppe-azadi-in-der-passage-13/DieZeit_KochgruppeAzadi_Passage13_2026_buehne-stage-publikum-audience-fest-celebration-jubilaeum-anniversary_09.jpg",
+   "clubkultur-in-ostdeutschland-mehr-slay-style-im-erzgebirge/DieZeit_Thermalrave_Perelmusic_Erzgebirge_2025_galerie-gallery-gelaender-railing-nebel-fog-orange-licht-light-rave_18.jpg",
+   "gerd-lehmann-hausbesuch/taz_Hausbesuch_GerdLehmann_2026_hand-zeigen-pointing-foto-photograph-poster-schwarzweiss-black-and-white_14.jpg",
+   "breakfast-with-dj-s/Breakfast-with-DJs-_Food_Techno_Berlin_Fun-2.jpg",
+   "sveamaus-memes-sind-ein-safe-space/ZeitCampus_Sveamaus_Memes_2023_portrait-eis-ice-cream-gesicht-face-humor_03.jpg",
+   "diary/Diary_Tagebuch_2019-ongoing_menschenmenge-crowd-konzert-concert-draussen-outdoor-fest-festival_29.jpg"
+  ]
+ },
+ {
+  "k": "nature-and-environment",
+  "t": "Nature and environment",
+  "b": "Farming, animals, landscape and seasons",
+  "n": 138,
+  "i": [
+   "holger-backhaus-shepherd-and-his-herding-dogs/Schaefer_Shepherd_HolgerBackhaus_Hirtenhunde_2026_portrait-schaefer-shepherd-hunde-dogs-hirtenhunde-herding-dogs-wiese-meadow_01.jpg",
+   "heidebad-halle-um-welche-menschen-geht-es-ihm-denn-genau/ZEITmagazin_Heidebad_Halle_Badesee_2026_badesee-swimming-lake-badegaeste-bathers-strand-beach-sommer-summer_95.jpg",
+   "nils-keppel-die-platzangst-hat-sich-aufgeloest-als-ich-nach-leipzig-ge/BerlinerZeitung_NilsKeppel_2025_park-baum-tree-schnee-snow-winter-landschaft-landscape_05.jpg",
+   "holger-backhaus-shepherd-and-his-herding-dogs/Schaefer_Shepherd_HolgerBackhaus_Hirtenhunde_2026_schafherde-flock-of-sheep-schaefer-shepherd-hunde-dogs-wiese-meadow_04.jpg",
+   "heidebad-halle-um-welche-menschen-geht-es-ihm-denn-genau/ZEITmagazin_Heidebad_Halle_Badesee_2026_weg-path-wald-forest-baeume-trees-sommer-summer_88.jpg",
+   "holger-backhaus-shepherd-and-his-herding-dogs/Schaefer_Shepherd_HolgerBackhaus_Hirtenhunde_2026_portrait-schaefer-shepherd-hut-hat-hirtenstab-shepherds-crook_10.jpg",
+   "heidebad-halle-um-welche-menschen-geht-es-ihm-denn-genau/ZEITmagazin_Heidebad_Halle_Badesee_2026_baderegeln-bathing-rules-schild-sign-strand-beach-badesee-swimming-lake_96.jpg",
+   "diary/Diary_Tagebuch_2019-ongoing_hund-dog-maul-mouth-gaehnen-yawn-auto-car_09.jpg",
+   "holger-backhaus-shepherd-and-his-herding-dogs/Schaefer_Shepherd_HolgerBackhaus_Hirtenhunde_2026_hund-dog-liegen-lying-gras-grass_05.jpg",
+   "diary/Diary_Tagebuch_2019-ongoing_blumenfeld-flower-field-lila-purple-frau-woman-natur-nature_20.jpg",
+   "clubkultur-in-ostdeutschland-mehr-slay-style-im-erzgebirge/DieZeit_Thermalrave_Perelmusic_Erzgebirge_2025_bach-creek-dorf-village-herbst-autumn-landschaft-landscape_07.jpg",
+   "hans-schoepflin-investor-will-die-demokratie-retten/ManagerMagazin_HansSchoepflin_Demokratie_2025_garten-garden-beet-garden-bed-rankgitter-trellis_21.jpg",
+   "holger-backhaus-shepherd-and-his-herding-dogs/Schaefer_Shepherd_HolgerBackhaus_Hirtenhunde_2026_feld-field-landschaft-landscape-horizont-horizon_13.jpg"
+  ]
+ },
+ {
+  "k": "travel-and-mobility",
+  "t": "Travel and mobility",
+  "b": "Trains, bicycles, cars and buses",
+  "n": 62,
+  "i": [
+   "durch-die-nacht-wie-ein-freundeskreis-in-erfurt-feiern-geht/Fluter_DurchDieNacht_Freundeskreis_Erfurt_2026_freunde-friends-autodach-car-roof-tanzen-dancing-biergarten-beer-garden_16.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_bahnsteig-platform-ice-zug-train-frauen-women-gespraech-conversation_16.jpg",
+   "meissen-deutschland-anstieg-rechtsmotivierter-straftaten/ZeitOnline_Meissen_RechteStraftaten_2025_bushaltestelle-bus-stop-rollator-walker-senioren-seniors_09.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_zug-train-jugendliche-teenagers-tisch-table-reise-journey_04.jpg",
+   "durch-die-nacht-wie-ein-freundeskreis-in-erfurt-feiern-geht/Fluter_DurchDieNacht_Freundeskreis_Erfurt_2026_freunde-friends-auto-car-windschutzscheibe-windshield-lachen-laughing_18.jpg",
+   "afd-in-bitterfeld-wolfen-hier-sehen-sie-wie-man-eine-liberale-demokrat/DerSpiegel_Bitterfeld-Wolfen_AfD_SachsenAnhalt_2025_lokomotive-locomotive-dampflok-steam-engine-rot-red-gruen-green-detail_12.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_zug-train-frau-woman-fenster-window-reise-journey_06.jpg",
+   "durch-die-nacht-wie-ein-freundeskreis-in-erfurt-feiern-geht/Fluter_DurchDieNacht_Freundeskreis_Erfurt_2026_freunde-friends-fahrrad-bicycle-park-sommer-summer_03.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_zug-train-fuesse-feet-socken-socks-fenster-window_05.jpg",
+   "berlin-deutschland-buerger-innen-klassenfahrt-in-die-hauptstadt/SZ_BuchZwei_Klassenfahrt_Berlin_Bundestag_2025_bahnsteig-platform-ice-zug-train-tanzen-dancing-gruppe-group_14.jpg",
+   "meissen-deutschland-anstieg-rechtsmotivierter-straftaten/ZeitOnline_Meissen_RechteStraftaten_2025_bruecke-bridge-unterfuehrung-underpass-fahrrad-bicycle-schatten-shadow_17.jpg",
+   "durch-die-nacht-wie-ein-freundeskreis-in-erfurt-feiern-geht/Fluter_DurchDieNacht_Freundeskreis_Erfurt_2026_fahrraeder-bicycles-strasse-street-abstellen-parking_10.jpg",
+   "durch-die-nacht-wie-ein-freundeskreis-in-erfurt-feiern-geht/Fluter_DurchDieNacht_Freundeskreis_Erfurt_2026_fahrrad-bicycle-unterfuehrung-underpass-graffiti-nacht-night_20.jpg"
+  ]
+ }
+];

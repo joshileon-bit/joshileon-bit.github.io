@@ -15,7 +15,7 @@ var mob=function(){return matchMedia('(max-width:768px),(hover:none)').matches;}
 function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var ALL=[];Object.keys(S.p).forEach(function(k){S.p[k].i.forEach(function(x){ALL.push({p:k,l:x[0],s:x[1],w:x[2],h:x[3],n:x[4],m:x[5]||x[0],id:x[6]||''});});});
+var ALL=[];Object.keys(S.p).forEach(function(k){S.p[k].i.forEach(function(x){ALL.push({p:k,l:x[0],s:x[1],w:x[2],h:x[3],n:x[4],m:x[5]||x[0],id:x[6]||'',a:x[7]});});});
 
 
 /* Aufklappen */
@@ -56,12 +56,13 @@ function loader(onOpen){
   D.body.appendChild(fl);
   /* Ein einziges Zufallsbild: erst das kleine (/img/_fl, fordert schon der <head> an), dann dasselbe Bild scharf darüber */
   var done=false,pre=(window.LJD_FL||[])[0],x=pre?ALL.filter(function(a){return a.id===pre._id;})[0]:null;
-  if(!x){x=shuffle(ALL.filter(function(a){return a.id;}))[0];pre=null;}
+  if(!x){x=shuffle(ALL.filter(function(a){return a.id&&!a.a;}))[0];pre=null;}
   function show(im,z){im.alt='';im.className='fl-i';im.style.zIndex=z;
     (im.decode?im.decode():Promise.resolve()).then(function(){if(!done)st.insertBefore(im,st.firstChild);},function(){});}
   if(x){if(!pre){pre=new Image();pre.src='/img/_fl/'+x.id+'.webp';}
-    show(pre,0);var big=new Image();big.src=mob()?x.m:x.l;show(big,1);}
+    show(pre,0);var big=new Image();big.src=x.m;show(big,1);}
   function close(){if(done)return;done=true;window.LJD_FL=null;fl.classList.add('out');setTimeout(function(){fl.remove();},800);}
+  if(!gate)setTimeout(close,1600);
   if(!gate){/* schon beim Drücken schließen: Safari verliert den Klick, wenn das Bild darunter gerade wechselt */fl.addEventListener('pointerdown',close);fl.addEventListener('click',close);D.addEventListener('keydown',function k(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){D.removeEventListener('keydown',k);close();}});return;}
   var f=el('form','gf','<input type="password" placeholder="Password" aria-label="Passwort" autocomplete="current-password"><button type="submit" aria-label="Enter">→</button>');
   fl.appendChild(f);var inp=f.querySelector('input');
@@ -393,22 +394,27 @@ function dbZeig(bleib){
   /* rechts: Bilder */
   var g=o.querySelector('.db-g');g.className='db-g '+DB.v;
   function wahl(x){return'<label class="db-w"><input type="checkbox" data-id="'+esc(x.id)+'" aria-label="Select '+esc(x.id)+'"><span>'+esc(x.id)+'</span></label>';}
-  function bild(x,i){var t=S.p[x.p].t;return'<button type="button" class="db-b" data-i="'+i+'" aria-label="View '+esc(x.id+', '+t)+'"><img loading="lazy" src="'+esc(x.s)+'" width="'+x.w+'" height="'+x.h+'" alt=""></button>';}
-  if(!list.length)g.innerHTML='<p class="db-0">No images found. Try another word or remove a filter.</p>';
-  else if(DB.v==='list')g.innerHTML='<div class="db-e db-k" aria-hidden="true"><span>No.</span><span></span><span>Title</span><span>Publication</span><span>Year</span><span></span></div>'+list.map(function(x,i){var p=S.p[x.p],t=dbTitel(p.t);
-    return'<article class="db-e" data-id="'+esc(x.id)+'">'+wahl(x)+bild(x,i)+'<p class="db-t">'+esc(t[0])+(t[1]?' <span>'+esc(t[1])+'</span>':'')+'</p><p class="db-p">'+esc(p.m?dbMed(p.m):'Personal project')+'</p><p class="db-y">'+esc(dbJahr(p.y))+'</p><button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></article>';}).join('');
-  else g.innerHTML=list.map(function(x,i){var p=S.p[x.p];
-    return'<article data-id="'+esc(x.id)+'">'+bild(x,i)+'<div class="db-u">'+wahl(x)+'<button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></div><p class="db-t">'+esc(dbTitel(p.t)[0])+'</p><p class="db-p">'+esc((p.m?dbMed(p.m)+', ':'')+dbJahr(p.y))+'</p></article>';}).join('');
+  function bild(x,i){var t=S.p[x.p].t;return'<button type="button" class="db-b" data-i="'+i+'" aria-label="View '+esc(x.id+', '+t)+'"><img decoding="async"'+(i<10?' fetchpriority="high"':'')+' src="'+esc(x.s)+'" width="'+x.w+'" height="'+x.h+'" alt=""></button>';}
+  /* immer nur eine Portion aufbauen; beim Scrollen kommt die nächste, lange bevor man unten ist */
+  function zeile(x,i){var p=S.p[x.p],t=dbTitel(p.t);
+    return'<article class="db-e" data-id="'+esc(x.id)+'">'+wahl(x)+bild(x,i)+'<p class="db-t">'+esc(t[0])+(t[1]?' <span>'+esc(t[1])+'</span>':'')+'</p><p class="db-p">'+esc(p.m?dbMed(p.m):'Personal project')+'</p><p class="db-y">'+esc(dbJahr(p.y))+'</p><button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></article>';}
+  function kachel(x,i){var p=S.p[x.p];
+    return'<article data-id="'+esc(x.id)+'">'+bild(x,i)+'<div class="db-u">'+wahl(x)+'<button type="button" class="db-l" data-i="'+i+'" aria-label="License '+esc(x.id)+'">License</button></div><p class="db-t">'+esc(dbTitel(p.t)[0])+'</p><p class="db-p">'+esc((p.m?dbMed(p.m)+', ':'')+dbJahr(p.y))+'</p></article>';}
+  var da=0;function mehr(n){var h='',e=Math.min(list.length,da+n);for(;da<e;da++)h+=(DB.v==='list'?zeile:kachel)(list[da],da);g.insertAdjacentHTML('beforeend',h);DB.da=da;}
+  g.innerHTML=!list.length?'<p class="db-0">No images found. Try another word or remove a filter.</p>':DB.v==='list'?'<div class="db-e db-k" aria-hidden="true"><span>No.</span><span></span><span>Title</span><span>Publication</span><span>Year</span><span></span></div>':'';
+  mehr(bleib?Math.max(40,DB.da||0):40);
+  o.onscroll=function(){if(da<list.length&&o.scrollTop+o.clientHeight>o.scrollHeight-2400){mehr(40);dbHaken();}};
   g.onclick=function(e){var b=e.target.closest('.db-b'),l=e.target.closest('.db-l');if(b)lightbox(DB.list,+b.dataset.i);else if(l)licensePanel([DB.list[+l.dataset.i]]);};
   g.onchange=function(e){var id=e.target.dataset.id;if(id)dbWahl(id,e.target.checked);};
   if(!bleib)o.scrollTop=0;dbBar();
 }
+function dbHaken(){D.querySelectorAll('#sra article').forEach(function(a){var an=DB.sel.indexOf(a.dataset.id)>=0;a.classList.toggle('an',an);a.querySelector('input').checked=an;});}
 function dbWahl(id,an){var i=DB.sel.indexOf(id);if(an&&i<0)DB.sel.push(id);if(!an&&i>=0)DB.sel.splice(i,1);DB.merk();dbBar();}
 /* Leiste unten: Anzahl und „Request images“, erst danach E-Mail und Zweck */
 function dbBar(){
   var o=D.getElementById('sra');if(!o)return;var by={};ALL.forEach(function(x){by[x.id]=x;});
   var s=DB.sel=DB.sel.filter(function(i){return by[i];}),u=o.querySelector('.db-a');
-  o.querySelectorAll('article').forEach(function(a){var an=s.indexOf(a.dataset.id)>=0;a.classList.toggle('an',an);a.querySelector('input').checked=an;});
+  dbHaken();
   if(u&&u.classList.contains('dank')){if(!s.length)return;u.remove();u=null;}
   if(!u){
     u=el('form','db-a','<div class="db-a1"><b aria-live="polite"></b><button type="button" class="db-cl">Clear</button><button type="button" class="db-go">Request images</button></div><div class="db-a2"><div class="db-mi"></div><div class="db-f"><label>Your email<input class="db-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false"></label><label>What are they for?<input class="db-no" type="text" placeholder="Publication, date, size …"></label><input class="db-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="db-se">Send request</button></div><p class="db-er" role="alert"></p><p class="db-d">Your details are only used to answer your request. <a href="/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p></div>');
@@ -498,7 +504,7 @@ function mobileNav(){
   H.classList.add('m-nav');
   var b=el('button','','<span class="st"><span></span><span></span><span></span></span>');b.id='mstar';b.setAttribute('aria-label','Menü');D.body.appendChild(b);
   var home=el('nav','mnav-panel');home.id='home';home.setAttribute('aria-label','Menu');
-  home.innerHTML='<ul class="mn">'+[['Info','/info/'],['Commissions','/commissions/'],['Projects','/projects/'],['Books','/books/'],['Diary','/diary/']].map(function(l){return'<li><a href="'+l[1]+'"'+(location.pathname===l[1]?' aria-current="page"':'')+'>'+l[0]+'</a></li>';}).join('')+'</ul><p class="mn2"><a href="mailto:'+LICENSE_MAIL+'">Mail</a> <a href="tel:+4917631620684">Call</a> <a href="https://www.instagram.com/leondreischulte/" target="_blank" rel="noopener">Instagram</a> <a href="/imprint/">Imprint</a> <a href="/privacy-policy/">Privacy policy</a></p>';
+  home.innerHTML='<ul class="mn">'+[['Info','/info/'],['Commissions','/commissions/'],['Projects','/projects/'],['Books','/books/'],['Diary','/diary/'],['Portfolio','/portfolio/']].map(function(l){return'<li><a href="'+l[1]+'"'+(location.pathname===l[1]?' aria-current="page"':'')+'>'+l[0]+'</a></li>';}).join('')+'</ul><p class="mn2"><a href="mailto:'+LICENSE_MAIL+'">Mail</a> <a href="tel:+4917631620684">Call</a> <a href="https://www.instagram.com/leondreischulte/" target="_blank" rel="noopener">Instagram</a> <a href="/imprint/">Imprint</a> <a href="/privacy-policy/">Privacy policy</a></p>';
   D.body.appendChild(home);
   function set(o){H.classList.toggle('mnav-open',o);b.classList.toggle('open',o);if(o)home.scrollTop=0;}
   b.addEventListener('click',function(){set(!H.classList.contains('mnav-open'));});
@@ -513,7 +519,6 @@ function moveSearch(){
 
 /* Start */
 function run(){
-  cursor();
   glitter();
   // gesperrt: erst nach dem Passwort die Seite aufbauen, damit vorher nur die Loader-Bilder laden
   if(H.classList.contains('locked')){loader(page);return;}
@@ -551,7 +556,7 @@ function idle(){
   if(!ALL.length)return;
   try{if(sessionStorage.getItem('ljd-idle-test')){IDLE_CLOSE=3000;IDLE_SAVER=6000;}}catch(e){}/* nur zum Testen */
   var t1=0,t2=0,ss=null,cur=null,stop=null;
-  var IMGS=ALL.filter(function(x){return x.w&&x.h&&!(S.p[x.p]&&S.p[x.p].x);});
+  var IMGS=ALL.filter(function(x){return !x.a&&x.w&&x.h&&!(S.p[x.p]&&S.p[x.p].x);});
   function busy(){return DB.offen()||D.getElementById('fl')||D.querySelector('dialog[open]')||(D.getElementById('lb')&&D.getElementById('lb').classList.contains('on'))||(D.getElementById('licp')&&D.getElementById('licp').classList.contains('on'));}
   function closeAll(){
     if(busy()||ss)return;
@@ -687,9 +692,19 @@ function page(){
   liste();
   projekt();
   shop();
-  if(window.LJDSTART)window.LJDSTART({lizenz:licensePanel,frage:askPanel});
+  if(window.LJDSTART)window.LJDSTART({archiv:function(f,b){DB.q='';DB.f=f;archive(b);},lizenz:licensePanel,frage:askPanel});
   idle();
   kontrast();
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',run);else run();
+})();
+
+;(function(){
+  var q=matchMedia('(max-width:768px),(hover:none)'),war=q.matches,t;
+  addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){
+    if(q.matches===war||document.documentElement.classList.contains('locked'))return;
+    var f=document.activeElement;if(f&&/INPUT|TEXTAREA/.test(f.tagName)&&f.value)return;/* niemandem den Text wegnehmen */
+    try{sessionStorage.setItem('ljd-sl','0')}catch(e){}
+    var u=new URL(location.href);u.searchParams.set('fv','b'+Date.now());location.replace(u.href);
+  },200);});
 })();

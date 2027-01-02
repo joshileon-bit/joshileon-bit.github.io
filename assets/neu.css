@@ -130,3 +130,18 @@ html.m-nav #home.mnav-panel{display:block}
 .db-f{grid-template-columns:1fr;gap:14px}.db-f label{font-size:16px}.db-se{padding:14px}.db-a1{gap:18px}.db-cl{padding:10px 0}.db-mi{max-height:22vh}}
 /* Lizenzfenster: Text klebt nie am schwarzen Feld daneben */
 @media(min-width:769px) and (hover:hover){#licp .lp-g.lp-2 button:not(:first-child),#licp .lp-g.lp-3 button:not(:first-child){padding-left:12px}}#licp .lp-g.lp-2 button:not(:first-child){padding-left:12px}
+
+/* Mauszeiger: fertiges Bild, das der Computer selbst bewegt. Bleibt deshalb nie hängen. */
+@media(hover:hover) and (pointer:fine){
+html,html *{cursor:url(z-punkt.png) 16 16,default!important;cursor:-webkit-image-set(url(z-punkt.png) 1x,url(z-punkt@2x.png) 2x) 16 16,default!important}
+html :is(a,button,[role=button],summary,label,select,.acc-h,#pj figure,.fr img,#sra figure),html :is(a,button,[role=button],summary,label,.acc-h,#pj figure) *{cursor:url(z-pfeil.png) 23 9,pointer!important;cursor:-webkit-image-set(url(z-pfeil.png) 1x,url(z-pfeil@2x.png) 2x) 23 9,pointer!important}
+html :is(.gp.l,.bx .k.l){cursor:url(z-links.png) 6 16,w-resize!important;cursor:-webkit-image-set(url(z-links.png) 1x,url(z-links@2x.png) 2x) 6 16,w-resize!important}html :is(.gp.r,.bx .k.r){cursor:url(z-rechts.png) 26 16,e-resize!important;cursor:-webkit-image-set(url(z-rechts.png) 1x,url(z-rechts@2x.png) 2x) 26 16,e-resize!important}
+html :is(input:not([type=checkbox]),textarea){cursor:text!important}}
+
+/* Nächstes Projekt am Ende jeder Projektseite */
+body.projekt .nx{display:grid;grid-template-columns:5fr 7fr;border-top:1px solid var(--li);margin-top:var(--a6);padding:var(--a4) 0 calc(var(--a6) + var(--tk));color:inherit;text-decoration:none}
+.nx-t{display:flex;flex-direction:column;align-items:flex-start;gap:var(--a2);padding:0 var(--a6) 0 var(--pad);font-size:16px}
+.nx .ti{font-size:var(--t1);line-height:1.02;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}.nx .ti .g{display:block;font-size:var(--t2);line-height:1.15;letter-spacing:-.015em;margin-top:var(--a2)}.nx .g,.nx .m{color:var(--gr)}
+.nx img{display:block;width:auto;height:auto;max-width:calc(100% - var(--pad));max-height:56vh;justify-self:start}
+.nx:hover .ti{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}.nx:hover .ti .g{text-decoration:none;display:inline-block}
+@media(max-width:768px){body.projekt .nx{display:block;margin:0;padding:var(--a4) var(--pad) calc(var(--a5) + var(--tk))}.nx-t{padding:0;font-size:17px}.nx .ti{font-size:36px}.nx img{max-width:100%;max-height:none;width:100%;margin-top:var(--a4)}}

@@ -234,3 +234,18 @@ body{--film:transparent;--rand:var(--fg)}
 @media(min-width:769px){#st .kon div{grid-template-columns:76px 1fr}}/* Mailadresse passt in die Spalte */
 /* mit der Maus kein schwarzer Rahmen um den Slider, mit Tab-Taste schon */
 .mausi :is(#st,#gross) .fs:focus-visible{outline:none}
+
+/* Vorstellung, Themen, Reiter Portfolio */
+#st .ca{text-wrap:pretty}#st .ca2{line-height:1.5;color:var(--gr);margin-bottom:var(--a4)}#st .ca{margin-bottom:10px}#st .ca2.kl{display:none}
+#st .kc{justify-self:stretch}
+#st .wahl .wt{line-height:30px;margin-right:4px}
+@media(max-width:768px){#st .kc{align-self:stretch}#st .ca2{display:none}#st .ca2.kl{display:block;font-size:18px;margin:var(--a4) 0 0}#st .ich .ca{font-size:18px}#st .wahl .wt{flex-basis:100%;font-size:16px}}
+
+/* Filmstreifen: so hoch, dass auch ein Querformat ganz hineinpasst und das nächste Bild zu sehen ist */
+body{--f1:min(var(--fh),calc((100vw - var(--pad)*2 - var(--a4)*2)*.49*.6 + 30px))}
+#st .kino{grid-template-rows:var(--kh) var(--f1) auto}
+#st .f1{height:var(--f1);touch-action:pan-y}
+#st .f1 .fr img{background:#efefec}
+@media(min-width:1101px){#st #fea .bx{height:calc(var(--f1) - 30px)}}
+@media(min-width:769px) and (max-width:1100px){body{--f1:min(var(--fh),calc((100vw - var(--pad)*2 - var(--a4))*.7*.6 + 30px))}#st .kino{grid-template-rows:var(--kh) var(--f1) auto auto}}
+@media(max-width:768px){body{--f1:min(54vh,calc(58vw + 32px))}#st .f1{margin:0 calc(var(--pad)*-1)}}
