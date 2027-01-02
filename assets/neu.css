@@ -147,23 +147,24 @@ body.projekt .nx{display:grid;grid-template-columns:5fr 7fr;border-top:1px solid
 @media(max-width:768px){body.projekt .nx{display:block;margin:0;padding:var(--a4) var(--pad) calc(var(--a5) + var(--tk))}.nx-t{padding:0;font-size:17px}.nx .ti{font-size:36px}.nx img{max-width:100%;max-height:none;width:100%;margin-top:var(--a4)}}
 
 /* Projektseite als Filmstreifen zur Seite */
-#pj .bar{display:flex;align-items:center;font-size:16px}#pj .bar .bz{min-width:5.2em;font-variant-numeric:tabular-nums}
+#pj .bar{display:flex;align-items:center;font-size:16px}#pj .bar .bz{min-width:7.4em;font-variant-numeric:tabular-nums}
 #pj .bar button{font-size:16px;min-height:40px}#pj .bl,#pj .br{width:44px;font-size:20px!important}
 #pj .bar .alle{display:block;width:auto;padding:0;margin:0;text-align:right;white-space:nowrap;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #pj .bp{flex:1;height:40px;margin:0 var(--a5) 0 var(--a4);position:relative;touch-action:none}#pj .bp::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--li)}#pj .bp i{position:absolute;top:calc(50% - 8px);width:3px;margin-left:-1px;height:16px;background:var(--fg)}
 #pj.ein .bar{display:none!important}
 @media(min-width:769px){
 html.js body.projekt:not(.raster){overflow:hidden;height:100vh;--bh:56px;--ph:max(180px,min(calc(100vh - var(--top) - var(--tk) - var(--bh) - 44px),43vw))}
-html.js body.projekt:not(.raster) #pj{height:100vh;grid-template-columns:minmax(290px,31%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--bh)}
-html.js body.projekt:not(.raster) #pj .tx{grid-row:1/3;position:static;align-self:stretch;min-height:0;max-height:none;overflow-y:auto;padding:var(--a4) var(--a5) var(--a5) var(--pad)}
+html.js body.projekt:not(.raster) #pj{height:100vh;grid-template-columns:minmax(290px,25%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--bh)}
+html.js body.projekt:not(.raster) #pj .tx{grid-row:1/3;position:static;align-self:stretch;min-height:0;max-height:none;overflow-y:auto;padding:var(--a4) var(--a4) var(--a5) var(--pad)}
 html.js body.projekt:not(.raster) #pj .bi{display:flex;gap:var(--a2);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:flex-start;user-select:none;-webkit-user-select:none}#pj .bi::-webkit-scrollbar{display:none}
-html.js body.projekt:not(.raster) #pj .bi figure{flex:none;margin:0}
-html.js body.projekt:not(.raster) #pj .bi figure>img{height:min(var(--ph),calc(66vw/var(--v,1.5)));width:auto;max-width:none}
-html.js body.projekt:not(.raster) #pj .bu figure{height:var(--ph);width:calc(var(--ph)*1.5);max-width:none}
+html.js body.projekt:not(.raster) #pj .bi figure{flex:none;margin:0 var(--mr,0px) 0 0}
+html.js body.projekt:not(.raster) #pj .bi figure>img{height:var(--h,var(--ph));width:var(--w,auto);max-width:none}
+html.js body.projekt:not(.raster) #pj .bu figure{height:var(--h,var(--ph));width:var(--w,calc(var(--ph)*1.5));max-width:none}
 html.js body.projekt:not(.raster) #pj .bar{grid-column:2;padding-right:var(--pad)}
-html.js body.projekt:not(.raster) #pj .nx{flex:none;display:flex;flex-direction:column;justify-content:flex-start;gap:var(--a4);width:max(69vw,calc(100vw - 420px));margin:0;padding:0 var(--pad) 0 var(--a6);border:0;border-left:1px solid var(--li);height:var(--ph)}
+html.js body.projekt:not(.raster) #pj .nx{flex:none;display:flex;flex-direction:column;justify-content:flex-start;gap:var(--a4);box-sizing:border-box;width:var(--nw,69vw);margin:0;padding:0 var(--pad) 0 var(--a6);border:0;border-left:1px solid var(--li);height:var(--ph)}
 html.js body.projekt:not(.raster) #pj .nx .nx-t{padding:0}html.js body.projekt:not(.raster) #pj .nx img{min-height:0;flex:0 1 auto;max-height:60%;max-width:100%;align-self:flex-start;object-fit:contain;object-position:left top}
 }
+#pj .pfad{margin-bottom:var(--a4)}
 /* Raster: alle Bilder über die volle Breite, nichts beschnitten */
 body.raster{--rh:clamp(150px,15vw,300px)}
 html body.raster #pj{display:flex;flex-direction:column;padding:var(--top) 0 0}
@@ -174,9 +175,21 @@ body.raster #pj .bi,body.raster #pj .bi.bu{display:flex!important;flex-wrap:wrap
 body.raster #pj .bi::after{content:'';flex:1000 0 0}
 body.raster #pj .bi figure{flex:var(--v,1.5) 1 calc(var(--rh)*var(--v,1.5));margin:0;width:auto;height:auto;min-width:0;max-width:calc(var(--rh)*var(--v,1.5)*1.7);scroll-margin-top:calc(var(--top) + 52px)}
 body.raster #pj .bi figure>img{width:100%;height:auto;max-width:none;display:block}body.raster #pj .bi .lz{display:none}
-@media(max-width:768px){#pj .bar{order:2;padding:0 var(--pad)}#pj .bar .bl,#pj .bar .br,#pj .bp{display:none}#pj .bar .alle{margin-left:auto;font-size:17px;min-height:44px}body.raster{--rh:118px}body.raster #pj .bi{gap:4px;padding:0 4px}}
+@media(max-width:768px){#pj .bar{order:2;padding:0 var(--pad)}#pj .bar .bl,#pj .bar .br,#pj .bp{display:none}#pj .bar .alle{margin-left:auto;font-size:17px;min-height:44px}
+#pj .bi{gap:0;align-items:flex-start;overflow-y:hidden;scroll-snap-type:x mandatory}#pj .bi figure{width:100vw;scroll-snap-stop:always}#pj .bar,#pj .tx>:is(.tab,.txt){position:relative;z-index:1}
+#pj .bi:not(.bu) figure>img{display:block;width:min(100vw,calc(80vh*var(--v,1.5)));height:auto;aspect-ratio:var(--v,1.5);margin:0 auto}
+/* Raster am Handy: drei gleiche Spalten, jedes Bild ganz */
+html body.raster #pj .bi,html body.raster #pj .bi.bu{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 4px;height:auto}html body.raster #pj .bi::after{display:none}
+html body.raster #pj .bi figure{width:auto;max-width:none;aspect-ratio:1;display:flex;align-items:center;justify-content:center}html body.raster #pj .bi:not(.bu) figure>img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;background:none}}
+/* Archiv am Handy: drei Spalten, unter dem Bild nur die Nummer; License und Serie stehen in der Großansicht und in der Liste */
+@media(max-width:768px){#sra.db .db-g.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}#sra.db .grid :is(.db-t,.db-p,.db-l,.db-al){display:none}#sra.db .grid article>:not(.db-b):not(.db-u){display:none}#sra.db .grid .db-u{border:0;margin:0;box-shadow:none}#sra.db .grid .db-w{font-size:13px;gap:5px;letter-spacing:-.01em}#sra.db .grid .db-w input{width:15px;height:15px}#sra.db .db-m{padding-left:6px;padding-right:6px}#sra.db .db-i{padding-left:calc(var(--pad) - 6px);padding-right:calc(var(--pad) - 6px)}
+/* Übersichten am Handy: ein großes Bild oben, es wechselt mit der Zeile */
+.geteilt{display:flex;flex-direction:column}.geteilt #hvb{display:flex;order:-1;position:sticky;top:var(--top);z-index:3;height:min(75vw,44vh);padding:0;margin:0;justify-content:center;align-items:center;background:var(--bg)}#hvb img{width:100%;height:100%;object-fit:contain;object-position:center}.geteilt #hvb::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:var(--top);background:var(--bg)}#liste h1{position:relative;z-index:4}.rows a.on{background:var(--fg);color:var(--bg)}.rows a.on .g{color:inherit}}
 
 /* Archiv: alle Bilder einer Serie */
 .db-ser{display:block;font-size:14px;color:var(--gr);padding:3px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}.db-ser:hover{color:var(--fg)}.db-zr{color:var(--gr)}
 #lb .lb-se{font:inherit;color:inherit;margin-left:1.2em;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-width:768px){.db-ser{font-size:15px;padding:8px 0}#lb .lb-se{display:block;margin:0;padding:10px 0 0;min-height:44px}#lb:has(.lb-se) .lb-n{bottom:calc(var(--pad) - 8px)}#lb:has(.lb-se) .lb-lic{bottom:calc(var(--pad) + 36px)}#lb:has(.lb-se) img{max-height:calc(100vh - 190px)}}
+
+.ipo{display:none}@media(max-width:768px){#info{padding-top:var(--top)}#info .ipo{display:flex;align-items:flex-end;width:100vw;margin:0 calc(var(--pad)*-1) var(--a4);aspect-ratio:4/5;background:#e4e4e1;color:#555;font-size:16px;line-height:1.25}#info .ipo img{width:100%;height:100%;object-fit:cover}#info .ipo span{padding:var(--pad)}}
+html.mausi :focus-visible:not(input,textarea,select){outline:none!important}
